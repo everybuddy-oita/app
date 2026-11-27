@@ -68,7 +68,7 @@ li:first-child{border-top:0}
   if (join) { show(APP + '?join=' + join); return; }
   var t = (q.get('t') || '').replace(/[^0-9a-f]/gi, '');
   if (!t) { document.getElementById('nolink').hidden = false; return; }
-  var appUrl = APP + '?t=' + t;
+  var appUrl = 'a.html?t=' + t; // 速く開く版（GitHub Pagesの画面＋データだけGoogle）。うまく開けないときは中でGoogle版に切りかわる
 
   // ホーム画面のアイコンから開いたとき（URLに home=1 が付いている）は、すぐアプリへ
   if (q.get('home') === '1') { show(appUrl + '&home=1'); return; }
