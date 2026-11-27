@@ -61,8 +61,9 @@ function api(body){return fetch(EXEC,{method:'POST',body:JSON.stringify({liff:bo
 function toApp(t){var q='login?t='+encodeURIComponent(t);var u=/android/i.test(navigator.userAgent)?'intent://'+q+'#Intent;scheme=yaserubuddy;package=jp.everybuddy.yaserubuddy;end':'yaserubuddy://'+q;var m=document.querySelector('main');m.innerHTML='<div class="card" style="text-align:center"><b>LINEでの確認ができました</b><p class="mu">下のボタンを押して、やせるバディのアプリに戻ってください。</p><a class="btn" id="bApp" style="display:block;text-decoration:none;text-align:center">アプリに戻る</a></div>';document.getElementById('bApp').href=u;try{location.href=u}catch(e){}}
 function go(t){if(Q.src==='app'){toApp(t);return}var u='a.html?t='+encodeURIComponent(t)+'&liff=1';var m=document.querySelector('main');m.style.display='none';document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';document.body.style.background='#f6faf7';var f=document.createElement('iframe');f.src=u;f.allow='camera; clipboard-write';f.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#f6faf7';document.body.appendChild(f);var w=document.createElement('div');w.style.cssText='position:fixed;top:40%;left:0;right:0;text-align:center;color:#5d6f65;font-size:15px;z-index:-1';w.textContent='アプリを開いています…';document.body.appendChild(w)}
 window.addEventListener('message',function(e){try{var u=e.data&&e.data.ebOpen;if(!u||!/^https:\/\/(script\.google\.com|everybuddy-oita\.github\.io)\//.test(u))return;u=u.replace(/([?&])openExternalBrowser=1&?/,'$1').replace(/[?&]$/,'');liff.openWindow({url:u,external:true})}catch(x){}});
+function keep(t){try{if(Q.k){if(t)localStorage.setItem(Q.k,t);else localStorage.removeItem(Q.k)}}catch(e){}}
 function handle(r,retry){
-  if(r&&r.t){go(r.t);return}
+  if(r&&r.t){keep(r.t);go(r.t);return}
   if(r&&r.expired&&!retry){try{liff.logout()}catch(e){}liff.login({redirectUri:location.href});return}
   if(r&&r.status==='new'){if(r.name)document.getElementById('n').value=r.name;show('choose');return}
   fail(r&&r.error);
@@ -70,6 +71,11 @@ function handle(r,retry){
 function start(){
   var p=new URLSearchParams(location.search);Q.t=p.get('t')||'';Q.src=p.get('src')||'';
   var idt=liff.getIDToken();if(!idt){liff.login({redirectUri:location.href});return}
+  var sub='';try{sub=(liff.getDecodedIDToken()||{}).sub||''}catch(e){}
+  Q.k=sub?'ebLiffT_'+sub.slice(-12):'';var ct='';try{ct=Q.k?localStorage.getItem(Q.k)||'':''}catch(e){}
+  if(ct&&!Q.t&&Q.src!=='app'){go(ct);
+    api({a:'auth',idt:idt,t:Q.t,src:Q.src}).then(function(r){if(r&&r.t){keep(r.t);if(r.t!==ct){var f=document.querySelector('iframe');if(f)f.src='a.html?t='+encodeURIComponent(r.t)+'&liff=1'}}else if(r&&r.status==='new'){keep('');location.reload()}}).catch(function(){});
+    return}
   api({a:'auth',idt:idt,t:Q.t,src:Q.src}).then(function(r){handle(r)}).catch(function(){fail()});
 }
 document.getElementById('bNew').onclick=function(){show('form')};
@@ -78,7 +84,7 @@ document.getElementById('bJoin').onclick=function(){
   var b=this,n=document.getElementById('n').value.trim(),r=document.getElementById('r').value.trim(),m=document.getElementById('fm');
   if(!r){m.textContent='本名を入力してください。';return}if(!n){m.textContent='ニックネームを入力してください。';return}
   b.disabled=true;b.textContent='登録しています…';
-  api({a:'join',idt:liff.getIDToken(),name:n,real:r,src:Q.src}).then(function(x){if(x&&x.t){go(x.t);return}b.disabled=false;b.textContent='登録してはじめる';m.textContent=(x&&x.error)||'うまくいきませんでした。もう一度お試しください。'}).catch(function(){b.disabled=false;b.textContent='登録してはじめる';m.textContent='通信がうまくいきませんでした。もう一度お試しください。'});
+  api({a:'join',idt:liff.getIDToken(),name:n,real:r,src:Q.src}).then(function(x){if(x&&x.t){keep(x.t);go(x.t);return}b.disabled=false;b.textContent='登録してはじめる';m.textContent=(x&&x.error)||'うまくいきませんでした。もう一度お試しください。'}).catch(function(){b.disabled=false;b.textContent='登録してはじめる';m.textContent='通信がうまくいきませんでした。もう一度お試しください。'});
 };
 liff.init({liffId:LIFF_ID}).then(function(){if(!liff.isLoggedIn()){liff.login({redirectUri:location.href});return}start()}).catch(function(e){fail('LINEの準備ができませんでした。（'+(e&&e.message||e)+'）')});
 </script>
