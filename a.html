@@ -408,6 +408,16 @@ html.ui2 .u2recv button[onclick^="recEdit(-1)"]{border:0!important;background:#0
 .u2warnc{border-color:#A62C25!important;background:#FBEAE7!important}.u2warnc b{color:#A62C25}
 
 html.ui2 button:disabled{opacity:.45;cursor:default}
+
+.u2plist .u2it{flex-wrap:wrap;row-gap:6px;padding:12px 0}
+.u2plist .u2it>b{flex:1 1 100%;overflow-wrap:anywhere;line-height:1.4}
+.u2plist .u2it>small{flex:1 1 100%;white-space:normal;overflow-wrap:anywhere}
+.u2plist .u2it>.u2rk{margin-left:auto}
+
+.u2qrow{display:flex;align-items:center;gap:8px;flex:none}
+.u2qlb{font-size:13px;color:#52685E;white-space:nowrap}
+.u2fcol{display:flex;flex-direction:column;gap:12px}
+.u2fcol button{width:100%}
 </style></head><body><main>
 <header class="eb-hd"><img src="https://everybuddy-oita.github.io/app/icon-192.png" alt=""><div><b>Every Buddy</b><small>PERSONAL GYM</small></div><span class="mu" id="date"></span><button type="button" id="myBtn" onclick="myPage()" aria-label="マイページ"><i>👤</i>マイページ</button></header>
 <div class="mu" id="sync" style="font-size:12px">☁ 「保存する」を押した記録は、クラウドに安全に保管されます</div>
@@ -1430,7 +1440,7 @@ const ic=(k,s)=>'<svg class="u2i" width="'+(s||24)+'" height="'+(s||24)+'" viewB
 const BUD='<svg width="120" height="76" viewBox="0 0 120 76" aria-hidden="true"><g stroke="#17372D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path fill="#FFFDF4" d="M14 69v-9c0-13 10-23 25-23h11c12 0 20 8 23 18l-6 14Z"/><circle fill="#FFFDF4" cx="43" cy="28" r="18"/><path fill="none" d="M34 26q2-3 4 0m10 0q2-3 4 0m-13 6q4 5 8 0"/><path fill="#C9E88D" d="M60 69v-8c0-9 7-17 17-17h10c8 0 16 7 16 17v8Z"/><circle fill="#C9E88D" cx="81" cy="36" r="14"/><path fill="none" d="M74 35q2-2 3 0m8 0q2-2 3 0m-10 5q3 3 6 0m16-17 5-4m-9 0 2-5m4 14 6-1"/></g></svg>';
 const LOGO='https://everybuddy-gym.com/yaseru-buddy/logo.png';
 const prem=()=>PRANK[subPlan().plan]>=PRANK.full;
-const fmt=n=>Math.round(+n||0).toLocaleString();
+const fmt=n=>Math.round(+n||0).toLocaleString();const fmt1=n=>(Math.round((+n||0)*10)/10).toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1});
 const r1x=n=>Math.round((+n||0)*10)/10;
 const jd=s=>{const d=new Date(s+'T00:00:00');return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'};
 const jdw=s=>{const d=new Date(s+'T00:00:00');return jd(s)+'（'+'日月火水木金土'[d.getDay()]+'）'};
@@ -1531,7 +1541,7 @@ VIEWS.u2home=function(){
  const left=g?Math.round(g.k-t.k-(pl.k||0)):null;
  const nums=g?'<div class="u2two"><div><div class="u2lb">今日食べた</div><div class="u2n30">'+fmt(t.k)+'<small>kcal</small></div></div><div class="u2left">'+(left<0?'<div class="u2lb">今日の目安より</div><div class="u2n30">'+fmt(-left)+'<small>kcal 多い</small></div>':'<div class="u2lb">今日の残り</div><div class="u2n44">'+fmt(left)+'<small>kcal</small></div>')+'</div></div>'
   :'<div class="u2lb">今日食べた</div><div class="u2n44 u2c">'+fmt(t.k)+'<small>kcal</small></div>';
- const pfc='<div class="u2pfc">'+[['たんぱく質',t.p],['脂質',t.f],['炭水化物',t.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt(x[1])+'<small>g</small></div></div>').join('')+'</div>';
+ const pfc='<div class="u2pfc">'+[['たんぱく質',t.p],['脂質',t.f],['炭水化物',t.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt1(x[1])+'<small>g</small></div></div>').join('')+'</div>';
  let badge='';try{if(pl.k){const n=planGet().map(id=>(PSTY.find(x=>x[0]===id)||[])[1]).concat(BOOT.busyRes&&BOOT.busyRes.k?[BOOT.busyRes.n]:[]).filter(Boolean).join('・');badge='<button type="button" class="u2link" onclick="u2grp(\'plan\')"><span>今日の予定：'+esc(n)+'（約'+fmt(pl.k)+'kcalを先に引いています）</span>'+ic('next',20)+'</button>'}}catch(e){}
  const cta=g?'<button type="button" class="u2link" onclick="show(\'u2cal\')"><span>カロリーの目安を確認</span>'+ic('next',20)+'</button>':'<button type="button" class="u2link" onclick="show(\'u2cal\')"><span>今日の残りがわかるようにする</span>'+ic('next',20)+'</button>';
  const nxt=g?'<div class="u2card"><button type="button" class="u2link" onclick="u2evt(\'next_tap\');show(\'u2next\')"><span>次に食べるものを探す</span>'+ic('next',20)+'</button></div>':'';
@@ -1646,10 +1656,10 @@ async function u2calc(){
 VIEWS.u2res=function(){
  const R=U2.res;if(!R)return VIEWS.u2txt();
  const t=R.items.reduce((a,x)=>({k:a.k+x.k,p:a.p+x.p,f:a.f+x.f,c:a.c+x.c}),{k:0,p:0,f:0,c:0});
- return top_('計算結果','u2txt')+'<section class="u2pad"><h2 class="u2h2">記録する内容を確認</h2><div class="u2card u2list">'+
- R.items.map((x,i)=>'<div class="u2it"><b>'+esc(x.name)+'</b><small>'+esc(x.amount||'')+'</small><span class="u2rk">'+fmt(x.k)+'<small>kcal</small></span><button type="button" class="u2ib" aria-label="'+esc(x.name)+'を直す" onclick="show(\'u2txt\')">'+ic('pen',20)+'</button></div>').join('')+'</div>'+
- '<div class="u2card u2tot"><em class="u2est">推定値</em><div class="u2totk"><span class="u2lb">合計</span><span class="u2n44">'+fmt(t.k)+'<small>kcal</small></span></div><div class="u2pfc">'+[['たんぱく質',t.p],['脂質',t.f],['炭水化物',t.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt(x[1])+'<small>g</small></div></div>').join('')+'</div></div>'+
- '<div id="u2msg" class="u2err" role="alert"></div><div class="u2foot u2foot2"><button type="button" class="u2b2 u2big" onclick="show(\'u2txt\')">内容を直す</button><button type="button" id="u2save" class="u2b1 u2big">この内容で保存</button></div></section>';
+ return top_('計算結果','u2txt')+'<section class="u2pad"><h2 class="u2h2">記録する内容を確認</h2><div class="u2card u2list u2plist">'+
+ R.items.map((x,i)=>'<div class="u2it"><b>'+esc(x.name)+'</b>'+(x.amount?'<small>'+esc(x.amount)+'</small>':'')+'<span class="u2rk">'+fmt(x.k)+'<small>kcal</small></span><button type="button" class="u2ib" aria-label="'+esc(x.name)+'を直す" onclick="show(\'u2txt\')">'+ic('pen',20)+'</button></div>').join('')+'</div>'+
+ '<div class="u2card u2tot"><em class="u2est">推定値</em><div class="u2totk"><span class="u2lb">合計</span><span class="u2n44">'+fmt(t.k)+'<small>kcal</small></span></div><div class="u2pfc">'+[['たんぱく質',t.p],['脂質',t.f],['炭水化物',t.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt1(x[1])+'<small>g</small></div></div>').join('')+'</div></div>'+
+ '<div id="u2msg" class="u2err" role="alert"></div><div class="u2foot u2fst u2fcol"><button type="button" id="u2save" class="u2b1 u2big">この内容で保存</button><button type="button" class="u2b2 u2big" onclick="show(\'u2txt\')">内容を直す</button></div></section>';
 };
 BIND.u2res=function(){document.getElementById('u2save').onclick=function(){
  const R=U2.res;if(!R)return;const first=!meals.length;
@@ -1666,7 +1676,7 @@ VIEWS.u2done=function(){
  return '<div class="u2top"><button type="button" class="u2tb" onclick="show(\'home\')">'+ic('back')+'<span>ホームに戻る</span></button></div><section class="u2pad u2center">'+
  '<div class="u2ok">'+ic('check',32)+'</div><h1 class="u2big1">'+(meals.length<=1?'1食目を記録しました':'記録しました')+'</h1>'+
  '<div class="u2card u2left2"><div class="u2lb">'+(m.date===today()||!m.date?'今日食べた量':jd(m.date)+'に食べた量')+'</div><div class="u2n44">'+fmt(t.k)+'<small>kcal</small></div>'+
- [['たんぱく質',t.p],['脂質',t.f],['炭水化物',t.c]].map(x=>'<div class="u2kv"><span>'+x[0]+'</span><b>'+fmt(x[1])+'<small>g</small></b></div>').join('')+'</div>'+
+ [['たんぱく質',t.p],['脂質',t.f],['炭水化物',t.c]].map(x=>'<div class="u2kv"><span>'+x[0]+'</span><b>'+fmt1(x[1])+'<small>g</small></b></div>').join('')+'</div>'+
  (g?'':'<div class="u2promo"><b>今日の残りを知りたい方へ</b>'+BUD+'<button type="button" class="u2b1 u2big" onclick="show(\'u2cal\')">今日の残りがわかるようにする</button></div>')+
  '<button type="button" class="u2b2 u2big" onclick="show(\'home\')">ホームに戻る</button></section>';
 };
@@ -1699,7 +1709,7 @@ VIEWS.u2hist=function(){
  const ms=meals.filter(m=>m.date===d),ord={b:0,l:1,d:2,s:3};
  return '<section class="u2pad"><h2 class="u2h2">食事一覧</h2><div class="u2dnav"><button type="button" class="u2sq" aria-label="前の日" onclick="U2.hm=0;U2.hd=\''+addDay(d,-1)+'\';show(\'u2hist\')">'+ic('back')+'</button><label class="u2dbox">'+jdw(d)+ic('cal',20)+'<input type="date" max="'+today()+'" value="'+d+'" onchange="if(this.value){U2.hm=0;U2.hd=this.value;show(\'u2hist\')}"></label><button type="button" class="u2sq" aria-label="次の日" '+(d>=today()?'disabled':'')+' onclick="U2.hm=0;U2.hd=\''+addDay(d,1)+'\';show(\'u2hist\')">'+ic('next')+'</button></div>'+
  (ms.length?ms.slice().sort((a,b)=>ord[a.type]-ord[b.type]).map(m=>'<div class="u2card u2hrow" id="h_'+m.id+'"><button type="button" class="u2row u2rowin" onclick="U2.op=U2.op===\''+m.id+'\'?null:\''+m.id+'\';show(\'u2hist\')"><span class="u2rico">'+ic('meal')+'</span><span class="u2rt"><b>'+TY[m.type]+'</b><small>'+esc(m.name)+'</small></span><span class="u2rk">'+fmt(m.k)+'<small>kcal</small></span>'+ic('next',20)+'</button>'+
-  (U2.op===m.id?'<div class="u2hdet"><div class="u2pfc u2pfcs">'+[['たんぱく質',m.p],['脂質',m.f],['炭水化物',m.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt(x[1])+'<small>g</small></div></div>').join('')+'</div><div class="u2foot2"><button type="button" class="u2b2" onclick="U2.eid=\''+m.id+'\';show(\'u2medit\')">'+ic('pen',20)+'編集する</button><button type="button" class="u2b2 u2del" onclick="U2.dq=\''+m.id+'\';show(\'u2hist\')">'+ic('trash',20)+'削除する</button></div>'+
+  (U2.op===m.id?'<div class="u2hdet"><div class="u2pfc u2pfcs">'+[['たんぱく質',m.p],['脂質',m.f],['炭水化物',m.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt1(x[1])+'<small>g</small></div></div>').join('')+'</div><div class="u2foot2"><button type="button" class="u2b2" onclick="U2.eid=\''+m.id+'\';show(\'u2medit\')">'+ic('pen',20)+'編集する</button><button type="button" class="u2b2 u2del" onclick="U2.dq=\''+m.id+'\';show(\'u2hist\')">'+ic('trash',20)+'削除する</button></div>'+
   (U2.dq===m.id?'<div class="u2conf"><b>この記録を削除しますか？</b><div class="u2foot2"><button type="button" class="u2b2" onclick="U2.dq=null;show(\'u2hist\')">戻る</button><button type="button" class="u2b1 u2red" onclick="u2del(\''+m.id+'\')">削除する</button></div></div>':'')+'</div>':'')+'</div>').join(''):'<div class="u2card u2empty">この日の記録はまだありません。</div>')+u2histMore()+'</section>';
 };
 // ---- これ、食べていい？（新しい画面。判定は今までの仕組み okCheck を使う） ----
@@ -1896,7 +1906,7 @@ VIEWS.u2cal=function(){U2.prev='u2cal';const q=ld('eb_prof',null)||{},w=lastW()!
  const acts=ACT3.slice();if(q.act&&!acts.some(a=>a[0]===String(q.act))){const h=HB_ACT.find(a=>a[0]===String(q.act));if(h)acts.push(h)}
  const P=U2.calP;
  return top_('カロリーの目安',U2.calNew?'u2wt':'home')+'<section class="u2pad u2form">'+
- (g&&!P?'<div class="u2card"><div class="u2lb">いまの1日の目安</div><div class="u2n30">'+fmt(g.k)+'<small>kcal</small></div><div class="u2pfc">'+[['たんぱく質',g.p],['脂質',g.f],['炭水化物',g.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt(x[1])+'<small>g</small></div></div>').join('')+'</div></div>':'')+
+ (g&&!P?'<div class="u2card"><div class="u2lb">いまの1日の目安</div><div class="u2n30">'+fmt(g.k)+'<small>kcal</small></div><div class="u2pfc">'+[['たんぱく質',g.p],['脂質',g.f],['炭水化物',g.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt1(x[1])+'<small>g</small></div></div>').join('')+'</div></div>':'')+
  sel('u2cs','性別',(q.sex?[]:[['','選択してください']]).concat([['f','女性'],['m','男性']]),q.sex||'')+
  fld('u2cb','生年月日',q.bd||'',{type:'date',max:today()})+(q.bd?'':fld('u2ca','年齢（生年月日を入れない場合）',q.age||'',{unit:'歳',im:'numeric',ph:'例：40'}))+
  fld('u2ch','身長',q.h||'',{unit:'cm',im:'numeric',ph:'例：160'})+fld('u2cw','体重',w,{unit:'kg',ph:'例：60.0'})+
@@ -1984,15 +1994,15 @@ VIEWS.u2phres=function(){U2.prev='u2phres';const R=U2.ph||{};
  const it=(R.items||[]).map(x=>{x.k=+x.k;x.p=+x.p||0;x.f=+x.f||0;x.c=+x.c||0;if(!(+x.q0>0))x.q0=x.g>0?+x.g:1;if(!(+x.q>=0)||x.q===''||x.q==null)x.q=x.q0;return x}),bad=it.some(x=>!Number.isFinite(x.k)||x.k<=0),s=it.reduce((a,x)=>{const r=x.q/x.q0;return {k:a.k+x.k*r,p:a.p+x.p*r,f:a.f+x.f*r,c:a.c+x.c*r}},{k:0,p:0,f:0,c:0});
  if(!R.d||R.d>today())R.d=today();if(!R.t)R.t=curType();
  return top_('食事内容の確認','home')+'<section class="u2pad u2form">'+(R.url?'<img class="u2phimg" src="'+R.url+'" alt="">':'')+
- '<div class="u2card u2list">'+it.map((x,i)=>'<div class="u2it"><b>'+esc(x.name)+'</b><small>'+esc(x.src||'')+(x.unit?'・'+esc(x.unit):'')+'</small><span class="u2unit u2q"><input data-ph="'+i+'" inputmode="decimal" value="'+x.q+'" aria-label="'+esc(x.name)+'の量"><span>'+(x.g>0?'g':'人前')+'</span></span><span class="u2rk" id="u2pk'+i+'">'+(Number.isFinite(x.k)?fmt(x.k*x.q/x.q0)+'<small>kcal</small>':'—')+'</span></div>').join('')+'</div>'+
+ '<div class="u2card u2list u2plist">'+it.map((x,i)=>'<div class="u2it"><b>'+esc(x.name)+'</b>'+(()=>{const d=[x.src==='ラベル'?'ラベルから取得':(x.src||''),x.unit||''].filter(Boolean).join(' · ');return d?'<small>'+esc(d)+'</small>':''})()+'<span class="u2qrow"><span class="u2qlb">食べた量</span><span class="u2unit u2q"><input data-ph="'+i+'" inputmode="decimal" value="'+x.q+'" aria-label="'+esc(x.name)+'の食べた量"><span>'+(x.g>0?'g':'人前')+'</span></span></span><span class="u2rk" id="u2pk'+i+'">'+(Number.isFinite(x.k)?fmt(x.k*x.q/x.q0)+'<small>kcal</small>':'—')+'</span></div>').join('')+'</div>'+
  (bad?'<div class="u2card u2warnc"><b>量やカロリーを読み取れなかった料理があります</b><p class="u2sub2">量を確認して直すか、文字で記録してください。0kcalのまま保存はできません。</p></div>':'')+'<p class="u2sub2">量が違うときは数字を直すと計算し直します。'+(R.note?esc(R.note):'')+'</p>'+
- '<div class="u2card u2tot"><em class="u2est">推定値</em><div class="u2totk"><span class="u2lb">合計</span><span class="u2n44" id="u2pt">'+(bad?'未確定':fmt(s.k)+'<small>kcal</small>')+'</span></div><div class="u2pfc" id="u2ppfc">'+[['たんぱく質',s.p],['脂質',s.f],['炭水化物',s.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+(bad?'—':fmt(x[1])+'<small>g</small>')+'</div></div>').join('')+'</div></div>'+
+ '<div class="u2card u2tot"><em class="u2est">推定値</em><div class="u2totk"><span class="u2lb">合計</span><span class="u2n44" id="u2pt">'+(bad?'未確定':fmt(s.k)+'<small>kcal</small>')+'</span></div><div class="u2pfc" id="u2ppfc">'+[['たんぱく質',s.p],['脂質',s.f],['炭水化物',s.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+(bad?'—':fmt1(x[1])+'<small>g</small>')+'</div></div>').join('')+'</div></div>'+
  fld('u2pd','日付',R.d,{type:'date',max:today()})+'<div class="u2lab">食事の種類</div><div class="u2seg" role="radiogroup">'+Object.keys(TY).map(k=>'<button type="button" role="radio" aria-checked="'+(k===R.t)+'" data-t="'+k+'" class="'+(k===R.t?'on':'')+'">'+TY[k]+'</button>').join('')+'</div>'+
  fld('u2pn','料理名',R.name||it.map(x=>x.name).join('、').slice(0,80),{im:'text'})+
- '<div id="u2msg" class="u2err" role="alert"></div>'+(bad?'<div class="u2foot u2fst"><button type="button" class="u2b1 u2big" style="width:100%" onclick="U2.txt={d:null,t:null,n:\''+esc(it.map(x=>x.name).join('、')).replace(/'/g,'')+'\'};show(\'u2txt\')">文字で記録する</button><button type="button" class="u2b2 u2big" style="width:100%" onclick="u2photo()">撮り直す</button><button type="button" id="u2psv" class="u2b2 u2big" style="width:100%" disabled aria-disabled="true">この内容で保存（量を確認してください）</button></div>':'<div class="u2foot u2foot2"><button type="button" class="u2b2 u2big" onclick="u2photo()">撮り直す</button><button type="button" id="u2psv" class="u2b1 u2big">この内容で保存</button></div>')+'</section>'};
+ '<div id="u2msg" class="u2err" role="alert"></div>'+(bad?'<div class="u2foot u2fst"><button type="button" class="u2b1 u2big" style="width:100%" onclick="U2.txt={d:null,t:null,n:\''+esc(it.map(x=>x.name).join('、')).replace(/'/g,'')+'\'};show(\'u2txt\')">文字で記録する</button><button type="button" class="u2b2 u2big" style="width:100%" onclick="u2photo()">撮り直す</button><button type="button" id="u2psv" class="u2b2 u2big" style="width:100%" disabled aria-disabled="true">この内容で保存（量を確認してください）</button></div>':'<div class="u2foot u2fst u2fcol"><button type="button" id="u2psv" class="u2b1 u2big">この内容で保存</button><button type="button" class="u2b2 u2big" onclick="u2photo()">撮り直す</button></div>')+'</section>'};
 BIND.u2phres=function(){const R=U2.ph||{};if(R.busy||R.err||!R.items)return;
  const sum=()=>R.items.reduce((a,x)=>{const r=x.q/x.q0;return {k:a.k+x.k*r,p:a.p+x.p*r,f:a.f+x.f*r,c:a.c+x.c*r}},{k:0,p:0,f:0,c:0});
- document.querySelectorAll('[data-ph]').forEach(el=>el.oninput=()=>{const x=R.items[+el.dataset.ph],v=u2num(el.value);x.q=v>0?v:0;if(!Number.isFinite(x.k)||x.k<=0){$i('u2pk'+el.dataset.ph).textContent=Number.isFinite(x.k)?'0':'—';const p=$i('u2pt');if(p)p.textContent='未確定';return}$i('u2pk'+el.dataset.ph).innerHTML=fmt(x.k*x.q/x.q0)+'<small>kcal</small>';const s=sum();$i('u2pt').innerHTML=fmt(s.k)+'<small>kcal</small>';$i('u2ppfc').innerHTML=[['たんぱく質',s.p],['脂質',s.f],['炭水化物',s.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt(x[1])+'<small>g</small></div></div>').join('')});
+ document.querySelectorAll('[data-ph]').forEach(el=>el.oninput=()=>{const x=R.items[+el.dataset.ph],v=u2num(el.value);x.q=v>0?v:0;if(!Number.isFinite(x.k)||x.k<=0){$i('u2pk'+el.dataset.ph).textContent=Number.isFinite(x.k)?'0':'—';const p=$i('u2pt');if(p)p.textContent='未確定';return}$i('u2pk'+el.dataset.ph).innerHTML=fmt(x.k*x.q/x.q0)+'<small>kcal</small>';const s=sum();$i('u2pt').innerHTML=fmt(s.k)+'<small>kcal</small>';$i('u2ppfc').innerHTML=[['たんぱく質',s.p],['脂質',s.f],['炭水化物',s.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt1(x[1])+'<small>g</small></div></div>').join('')});
  $i('u2pd').onchange=e=>{const v=e.target.value;R.d=v&&v<=today()?v:today()};$i('u2pn').oninput=e=>{R.name=e.target.value};
  document.querySelectorAll('.u2seg button').forEach(b=>b.onclick=()=>{R.t=b.dataset.t;document.querySelectorAll('.u2seg button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)})});
  $i('u2psv').onclick=()=>{const n=($i('u2pn').value||'').trim(),s=sum();if(!n)return u2err('料理名を入力してください。');if(!(s.k>0)||R.items.some(x=>!Number.isFinite(+x.k)||!(+x.q>0)))return u2err('量を確認してください。カロリーが0のままでは保存できません。');const first=!meals.length;
@@ -2033,7 +2043,7 @@ VIEWS.u2home=function(){
  U2.prev='home';const td=today(),t=dayTot(td),g=goal&&goal.k?goal:null,pl=(typeof planSum==='function'?planSum():{})||{},P=prem(),st=stTick();
  const left=g?Math.round(g.k-t.k-(pl.k||0)):null;
  const nums='<div class="u2two"><div><div class="u2lb">食べた量</div><div class="u2n44">'+fmt(t.k)+'<small>kcal</small></div></div>'+(g?'<button type="button" class="u2left u2leftb" onclick="show(\'u2cal\')" aria-label="カロリーの目安を確認・変更する">'+(left<0?'<div class="u2lb">今日の目安より'+ic('next',16)+'</div><div class="u2n44">'+fmt(-left)+'<small>kcal 多い</small></div>':'<div class="u2lb">今日の残り'+ic('next',16)+'</div><div class="u2n44">'+fmt(left)+'<small>kcal</small></div>')+'</button>':'')+'</div>';
- const pfc='<div class="u2pfc u2pfcl">'+[['たんぱく質',t.p],['脂質',t.f],['炭水化物',t.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt(x[1])+'<small>g</small></div></div>').join('')+'</div>';
+ const pfc='<div class="u2pfc u2pfcl">'+[['たんぱく質',t.p],['脂質',t.f],['炭水化物',t.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt1(x[1])+'<small>g</small></div></div>').join('')+'</div>';
  let lines='';const pl2=(typeof myPlan==='function')?myPlan():null,c=pl2&&pl2.current;
  if(c){const ar=pl2.dir<0?'未満':'超え',ds=Object.keys(wts||{}).filter(d=>d>=c.start&&d<=td).sort(),lw=ds.length?+wts[ds[ds.length-1]]:null,dist=c.ok?'達成！':(lw==null?'今週の体重を記録しましょう':'あと'+r1h(Math.max(0,pl2.dir<0?lw-c.clear:c.clear-lw)).toFixed(1)+' kg');
   lines+='<button type="button" class="u2line" onclick="show(\'u2goalw\')"><span>今週のゴール　<b>'+c.target+' kg'+ar+'</b>（'+dist+'）</span>'+ic('next',18)+'</button>'}
@@ -2122,7 +2132,7 @@ VIEWS.u2cand=function(){const k=U2.ck2||'meal';U2.prev='u2cand';let x=null;try{x
 VIEWS.u2cdet=function(){U2.prev='u2cdet';const i=(U2.cl||[])[U2.cdi],k=U2.ck2||'meal';if(!i)return top_('候補の詳細','u2cand')+'<section class="u2pad"><div class="u2card u2empty">候補が見つかりませんでした。</div></section>';
  let x=null;try{x=sugCtx()}catch(e){}const after=x?Math.round(x.r.k-i.k):null;
  return top_('候補の詳細','u2cand')+'<section class="u2pad"><div class="u2card"><div class="u2cdh"><span class="u2cri">'+ic(k==='drink'?'drop':'bowl',40)+'</span><h2 class="u2ct">'+esc(i.name)+'</h2></div>'+
- '<div class="u2kv"><span>推定カロリー</span><b>'+fmt(i.k)+'<small>kcal</small></b></div><div class="u2pfc u2pfcl">'+[['たんぱく質',i.p],['脂質',i.f],['炭水化物',i.c]].map(y=>'<div><div class="u2lb">'+y[0]+'</div><div class="u2n22">'+(+y[1]||0)+'<small>g</small></div></div>').join('')+'</div>'+(i.why?'<p class="u2sub2">'+esc(i.why)+'</p>':'')+'</div>'+
+ '<div class="u2kv"><span>推定カロリー</span><b>'+fmt(i.k)+'<small>kcal</small></b></div><div class="u2pfc u2pfcl">'+[['たんぱく質',i.p],['脂質',i.f],['炭水化物',i.c]].map(y=>'<div><div class="u2lb">'+y[0]+'</div><div class="u2n22">'+fmt1(y[1])+'<small>g</small></div></div>').join('')+'</div>'+(i.why?'<p class="u2sub2">'+esc(i.why)+'</p>':'')+'</div>'+
  (after!=null?'<div class="u2rbar">食べたあとの今日の残り<b>'+fmt(after)+'</b>kcal</div>':'')+'<p class="u2sub2">カロリーは推定値です。食べたあとに記録してください。</p>'+
  '<div class="u2foot"><button type="button" class="u2b1 u2big" onclick="U2.txt={d:null,t:null,n:\''+esc(i.name).replace(/'/g,'')+'\'};show(\'u2txt\')">この食事を記録する</button><button type="button" class="u2b2 u2big" onclick="u2back(\'u2cand\')">候補の一覧に戻る</button></div></section>'};
 window.u2candAI=function(k){try{sugMore(k)}catch(e){return}show('u2cand');let n=0;const t=setInterval(()=>{const a=sugAI[k];if(!a||!a.loading||++n>120){clearInterval(t);if(U2.v==='u2cand')show('u2cand')}},500)};
