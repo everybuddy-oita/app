@@ -7,7 +7,6 @@ function call(fn,args,ok,ng){fetch(EXEC,{method:'POST',body:JSON.stringify({api:
 function mk(ok,ng){return new Proxy({},{get:function(_,k){if(k==='withSuccessHandler')return function(f){return mk(f,ng)};if(k==='withFailureHandler')return function(f){return mk(ok,f)};if(k==='withUserObject')return function(){return mk(ok,ng)};return function(){call(k,[].slice.call(arguments),ok,ng)}}})}
 window.google=window.google||{};window.google.script={run:mk(null,null)};window.__EBFAST=1})();
 </script>
-
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>やせるバディ</title>
 <style>
@@ -92,6 +91,128 @@ button{border-radius:12px}
 #nav button.on{background:#dff3e8;color:var(--ac);font-weight:700;box-shadow:inset 0 3px 0 var(--ac)}
 .mock{border-radius:12px}
 .regoal{display:block;width:100%;margin:6px 0 12px;padding:13px;background:var(--card);font-weight:700}#nav{display:grid;grid-template-columns:repeat(5,1fr);align-items:end}#nav #navC{color:var(--tx);font-weight:700}#nav #navC .cb{width:56px;height:56px;margin-top:-26px;border-radius:50%;background:var(--ac,#1f9d62);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.18)}#nav #navC .cb svg{width:28px;height:28px}
+</style><style id="ui2css">/* やせるバディ 新しい画面（UI2）。色・文字・寸法は 00_Claude_UI仕様.md のとおり */
+html.ui2{--bg:#F8FAF4;--card:#FFFFFF;--tx:#17372D;--mu:#52685E;--ac:#096347;--ln:#DCE7DF;--sel:#DFF1E1;--inb:#A2B3A9;--lime:#C9E88D;--red:#A62C25;--redbg:#FBEAE7;color-scheme:light}
+html.ui2 body{background:#F8FAF4;color:#17372D;font-family:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;font-size:16px}
+html.ui2 main{max-width:520px;padding:0 0 calc(88px + env(safe-area-inset-bottom,0px))}
+html.ui2 main>header.eb-hd,html.ui2 #nav,html.ui2 #sync,html.ui2 #sos{display:none!important}
+html.ui2 #home,html.ui2 #add,html.ui2 #sug,html.ui2 #goal,html.ui2 #trend,html.ui2 #tk{padding:0 16px}
+html.ui2 .card{border-radius:16px;border:1px solid #DCE7DF;box-shadow:none}
+html.ui2 button,html.ui2 .btn{border-radius:12px}
+#u2hd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:#F8FAF4}
+html.u2sub #u2hd{display:none}
+.u2brand{display:flex;align-items:center;gap:10px}.u2brand img{width:40px;height:40px;border-radius:10px}.u2brand b{font-size:20px;font-weight:700;color:#17372D}
+.u2ib{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0;margin:0;border:0;background:transparent;color:#17372D;border-radius:12px;cursor:pointer}
+.u2i{flex:none;display:block}
+#u2v{padding-bottom:8px}
+.u2pad{padding:0 16px}
+.u2top{display:flex;align-items:center;justify-content:space-between;padding:8px 8px;padding-top:calc(8px + env(safe-area-inset-top,0px));position:sticky;top:0;background:#F8FAF4;z-index:5}
+.u2top h1{font-size:24px;font-weight:700;margin:0;text-align:center;flex:1}
+.u2tb{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 8px;border:0;background:transparent;color:#17372D;font:inherit;font-size:16px;cursor:pointer}
+.u2tt{font-size:24px;font-weight:700;margin:16px 0}
+.u2h2{font-size:18px;font-weight:700;margin:24px 0 12px}
+.u2card{background:#fff;border:1px solid #DCE7DF;border-radius:16px;padding:16px;margin:0 0 12px}
+.u2lb{font-size:13px;color:#52685E;font-weight:500}
+.u2n44,.u2n30,.u2n22{font-variant-numeric:tabular-nums;line-height:1.1;color:#17372D}
+.u2n44{font-size:44px;font-weight:800}.u2n30{font-size:30px;font-weight:750}.u2n22{font-size:22px;font-weight:700}
+.u2n44 small,.u2n30 small,.u2n22 small{font-size:14px;font-weight:500;margin-left:3px}
+.u2c{text-align:center}
+.u2sum .u2n44.u2c{margin:4px 0 8px}
+.u2two{display:flex;gap:12px;align-items:stretch}.u2two>div{flex:1;min-width:0}.u2two>div:first-child{padding:8px 0;border-right:1px solid #DCE7DF;padding-right:12px}
+.u2left{background:#DFF1E1;border-radius:12px;padding:8px 12px}.u2left.over{background:#FBEAE7}.u2left.over .u2n44{color:#A62C25}
+.u2two .u2n44{font-size:40px}
+.u2pfc{display:flex;margin-top:12px;padding-top:12px;border-top:1px solid #DCE7DF}.u2pfc>div{flex:1;text-align:center;min-width:0}.u2pfc>div+div{border-left:1px solid #DCE7DF}
+.u2pfcs{border-top:0;margin-top:0}
+.u2link{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin:12px 0 0;padding:12px 0 0;border:0;border-top:1px solid #DCE7DF;background:transparent;color:#096347;font:inherit;font-size:16px;font-weight:700;text-align:left;cursor:pointer;border-radius:0}
+.u2acts{display:flex;flex-direction:column;gap:12px;margin:16px 0 0}
+.u2b1,.u2b2{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin:0;padding:0 16px;border-radius:12px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.u2b1{background:#096347;color:#fff;border:2px solid #096347}
+.u2b2{background:#fff;color:#096347;border:2px solid #096347}
+.u2b3{min-height:48px;font-weight:500;border-width:1px;border-color:#A2B3A9;color:#17372D}
+.u2b1:disabled{opacity:.6}
+.u2b1:focus-visible,.u2b2:focus-visible,.u2ib:focus-visible,.u2row:focus-visible,.u2tile:focus-visible{outline:3px solid #096347;outline-offset:2px}
+.u2big{font-size:16px;min-height:56px}
+.u2tag{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:#096347;background:#DFF1E1;border-radius:999px;padding:3px 10px}
+.u2acts .u2b2 .u2tag{margin-left:8px}
+.u2row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:0 0 8px;padding:12px 12px;border:1px solid #DCE7DF;border-radius:16px;background:#fff;color:#17372D;font:inherit;text-align:left;cursor:pointer}
+.u2rowin{border:0;margin:0;padding:0;min-height:56px;border-radius:0}
+.u2rico{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#DFF1E1;color:#17372D}
+.u2rt{flex:1;min-width:0;display:flex;flex-direction:column}.u2rt b{font-size:16px;font-weight:700}.u2rt small{font-size:13px;color:#52685E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u2rk{flex:none;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.u2rk small{font-size:14px;font-weight:500;margin-left:2px}
+.u2form .u2lab,.u2lab{display:block;font-size:18px;font-weight:700;margin:24px 0 8px;color:#17372D}
+.u2help{font-size:13px;color:#52685E;margin:-4px 0 8px}
+.u2form input,.u2form textarea,.u2unit input,.u2inwrap input{display:block;width:100%;box-sizing:border-box;min-height:52px;padding:12px 14px;border:1px solid #A2B3A9;border-radius:12px;background:#fff;color:#17372D;font:inherit;font-size:16px;text-align:left}
+.u2form textarea{min-height:160px;line-height:1.6;resize:vertical}
+.u2form input:focus,.u2form textarea:focus,.u2unit input:focus{outline:none;border:2px solid #096347;padding:11px 13px}
+.u2seg{display:flex;border:1px solid #DCE7DF;border-radius:12px;overflow:hidden;background:#fff}
+.u2seg button{flex:1;min-height:52px;margin:0;border:0;border-radius:0;background:#fff;color:#17372D;font:inherit;font-size:16px;cursor:pointer}
+.u2seg button+button{border-left:1px solid #DCE7DF}
+.u2seg button.on{background:#096347;color:#fff;font-weight:700}
+.u2seg2 button{min-height:44px}
+.u2err{color:#A62C25;font-size:13px;margin:8px 0 0;min-height:1em}
+.u2err:empty{display:none}
+.u2foot{position:sticky;bottom:0;padding:16px 0 calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(248,250,244,0),#F8FAF4 20%);margin-top:24px}
+.u2foot2{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.u2foot.u2foot2{flex-direction:column}
+.u2list{padding:0 16px}
+.u2it{display:flex;align-items:center;gap:8px;min-height:64px;border-bottom:1px solid #DCE7DF}.u2it:last-child{border-bottom:0}
+.u2it b{flex:1;min-width:0;font-size:16px}.u2it small{flex:none;font-size:13px;color:#52685E}
+.u2tot{background:#DFF1E1;border-color:#DFF1E1;position:relative}
+.u2est{position:absolute;top:12px;right:12px;font-style:normal;font-size:12px;font-weight:700;color:#17372D;border:1px solid #17372D;border-radius:999px;padding:2px 10px;background:#fff}
+.u2totk{display:flex;align-items:baseline;gap:16px;margin-top:8px}.u2totk .u2lb{font-size:16px;font-weight:700;color:#17372D}
+.u2tot .u2pfc{border-top-color:rgba(9,99,71,.2)}.u2tot .u2pfc>div+div{border-left-color:rgba(9,99,71,.2)}
+.u2center{text-align:center}
+.u2center .u2b1,.u2center .u2b2{margin-top:12px}
+.u2ok{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;background:#DFF1E1;color:#096347;margin:16px 0 8px}
+.u2big1{font-size:24px;font-weight:700;margin:8px 0 16px;line-height:1.4}
+.u2left2{text-align:left}.u2left2 .u2n44{margin:4px 0 8px}
+.u2kv{display:flex;justify-content:space-between;align-items:baseline;min-height:44px;border-top:1px solid #DCE7DF;padding:10px 0;font-size:16px}.u2kv b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.u2kv b small{font-size:14px;font-weight:500;margin-left:2px}
+.u2card .u2kv:first-child{border-top:0}
+.u2promo{background:#DFF1E1;border-radius:16px;padding:16px;margin:12px 0 0}.u2promo b{display:block;font-size:18px;margin-bottom:4px}.u2promo svg{display:block;margin:0 auto -6px}
+.u2full{padding-top:calc(32px + env(safe-area-inset-top,0px))}
+.u2bigic{display:inline-flex;color:#17372D;margin:16px 0}
+.u2sub2{font-size:13px;color:#52685E;margin:8px 0;line-height:1.7}
+.u2camb{display:inline-flex;align-items:center;justify-content:center;width:88px;height:88px;border-radius:20px;background:#DFF1E1;color:#17372D;margin:16px 0 8px}
+.u2price{background:#DFF1E1;border-radius:16px;padding:8px 16px;margin:16px 0;text-align:left}
+.u2price>div{display:flex;justify-content:space-between;align-items:baseline;min-height:56px;padding:8px 0}.u2price>div+div{border-top:1px solid rgba(9,99,71,.2)}
+.u2price span{font-size:18px;font-weight:700}.u2price b{font-size:30px;font-weight:750;font-variant-numeric:tabular-nums}.u2price b small{font-size:16px;font-weight:700}
+.u2price p{font-size:13px;color:#17372D;text-align:center;margin:4px 0;border-top:1px solid rgba(9,99,71,.2);padding-top:8px}
+.u2chk{list-style:none;padding:0;margin:0 0 16px;text-align:left}.u2chk li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:16px}.u2chk .u2i{color:#fff;background:#096347;border-radius:50%;padding:2px;margin-top:2px}
+.u2dnav{display:flex;gap:8px;align-items:stretch;margin:0 0 16px}
+.u2sq{flex:none;width:52px;min-height:52px;display:flex;align-items:center;justify-content:center;margin:0;border:1px solid #A2B3A9;border-radius:12px;background:#fff;color:#17372D;cursor:pointer}.u2sq:disabled{opacity:.35}
+.u2dbox{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:1px solid #A2B3A9;border-radius:12px;background:#fff;font-size:16px}
+.u2dbox input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.u2hrow{padding:4px 12px}
+.u2hdet{border-top:1px solid #DCE7DF;padding:12px 0 8px}
+.u2hdet .u2foot2{flex-direction:row}.u2hdet .u2foot2>button{flex:1;min-height:48px}
+.u2del{color:#A62C25;border-color:#A62C25}
+.u2conf{background:#DFF1E1;border-radius:12px;padding:16px;margin-top:12px;text-align:center}.u2conf b{font-size:16px}
+.u2conf .u2foot2{flex-direction:row}.u2conf .u2foot2>button{flex:1;min-height:48px}
+.u2red{background:#A62C25;border-color:#A62C25}
+.u2empty{color:#52685E;font-size:16px;text-align:center;padding:24px 8px}
+.u2cw{display:flex;align-items:center;justify-content:space-between;gap:12px}.u2cw .u2b1{width:auto;flex:none}
+.u2chart{width:100%;height:auto;display:block;margin-top:8px}.u2chart text{font-size:11px;fill:#52685E;font-variant-numeric:tabular-nums}
+.u2unit{position:relative}.u2unit input{font-size:44px;font-weight:800;min-height:88px;padding-right:56px;font-variant-numeric:tabular-nums}.u2unit span{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:18px;color:#17372D}
+.u2stat{background:#DFF1E1;border-radius:16px;padding:20px 16px;font-size:24px;font-weight:700;margin:0 0 16px}
+.u2tl{justify-content:space-between}
+.u2grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.u2tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:112px;margin:0;padding:12px 4px;border:1px solid #DCE7DF;border-radius:16px;background:#fff;color:#17372D;font:inherit;font-size:13px;font-weight:500;line-height:1.35;cursor:pointer}
+.u2lk{position:absolute;top:8px;right:8px;color:#17372D}
+#u2nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;background:#fff;border-top:1px solid #DCE7DF;padding-bottom:env(safe-area-inset-bottom,0px)}
+#u2nav button{flex:1;max-width:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;margin:0;border:0;border-radius:0;background:transparent;color:#52685E;font:inherit;font-size:12px;cursor:pointer;position:relative}
+#u2nav button.on{color:#096347;font-weight:700}
+#u2nav button.on::after{content:"";position:absolute;left:22%;right:22%;bottom:4px;height:3px;border-radius:2px;background:#096347}
+html.u2sub #u2nav{display:none}html.u2sub main{padding-bottom:16px}
+.u2oldbk{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:8px 0;padding:0 8px;border:0;background:transparent;color:#17372D;font:inherit;font-size:16px;cursor:pointer}
+#u2toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9999;max-width:488px;margin:0 auto;background:#17372D;color:#fff;border-radius:12px;padding:14px 16px;font-size:16px;text-align:center}
+@media (max-width:360px){.u2n44{font-size:38px}.u2two{flex-direction:column}.u2two>div:first-child{border-right:0;border-bottom:1px solid #DCE7DF;padding-right:0}.u2grid{grid-template-columns:repeat(2,1fr)}}
+.u2hr{display:flex;align-items:center;gap:4px}
+html.ui2 #bellB{position:relative!important;top:auto!important;left:auto!important;width:44px!important;height:44px!important;border:0!important;background:transparent!important;font-size:20px!important;line-height:44px!important}
+html.u2sub #bellB{display:none}
+html.ui2,html.ui2 body{overflow-x:hidden;max-width:100%}
+.u2two>div:first-child{flex:0 0 40%}.u2two>div:last-child{flex:1 1 auto}
+.u2two .u2n30{font-size:clamp(22px,7vw,30px)}.u2two .u2n44{font-size:clamp(28px,9.5vw,40px)}
+.u2n44,.u2n30,.u2n22,.u2rk{white-space:nowrap}
 </style></head><body><main>
 <header class="eb-hd"><img src="https://everybuddy-oita.github.io/app/icon-192.png" alt=""><div><b>Every Buddy</b><small>PERSONAL GYM</small></div><span class="mu" id="date"></span><button type="button" id="myBtn" onclick="myPage()" aria-label="マイページ"><i>👤</i>マイページ</button></header>
 <div class="mu" id="sync" style="font-size:12px">☁ 「保存する」を押した記録は、クラウドに安全に保管されます</div>
@@ -909,7 +1030,7 @@ document.getElementById('lgd').onclick=async()=>{const w=document.getElementById
 function payInit(){document.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;const p=BOOT.pay||{},k=Object.keys(p).filter(x=>p[x]&&a.getAttribute('href')===p[x])[0];if(!k)return;BOOT.payReq=today()+' '+k;run('payRequested',TOKEN,k).catch(()=>{});setTimeout(payBanner,800)});setInterval(payBanner,2500);payBanner();setTimeout(trEndPop,1500)}
 function trEndPop(){try{const p=subPlan();if(p.plan!=='free'||!p.trialEnd||document.getElementById('upsell'))return;const d=(new Date(today())-new Date(p.trialEnd))/864e5;if(d<1||d>3)return;const k='trEnd_'+p.trialEnd;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){}const o=document.createElement('div');o.id='trEnd';o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9998;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';o.innerHTML="<div class='card' style='max-width:380px;width:100%;box-sizing:border-box;margin:0 auto;background:#fff;max-height:90vh;overflow:auto'><b style='font-size:18px;display:block;text-align:center'>7日間のお試しが終わりました</b><div class='mu' style='text-align:center;margin:6px 0 12px;line-height:1.6'>7日間おつかれさまでした😊<br>写真でパッと記録できる毎日を、このまま続けませんか？</div><div style='background:#fff4ec;border:1.5px solid #f2b48a;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.8;margin-top:0;border-width:2px'><b style='font-size:14px'>⭐ プレミアムなら、こんなことも</b><br>・📷写真を撮るだけでカロリー計算<br>・✍️文字で書くだけでAIがカロリー計算<br>・🍱AIごはん提案<br>・💬バディAI相談（回数無制限）<br>・🤔これ、食べていい？判定<br>・📅今日の予定を立てて残りを計算<br>・🧑‍🏫トレーナーの週1コメント・月1ふりかえり</div><button type='button' id='trEndGo' style='display:block;width:100%;margin-top:12px;padding:14px;border-radius:24px;border:0;background:#e8742c;color:#fff;font:inherit;font-weight:700;font-size:17px'>プレミアムを利用する</button><div style='background:#f3f6f5;border-radius:12px;padding:10px 14px;font-size:12px;line-height:1.7;color:#666;margin-top:10px'><b style='font-size:13px'>無料プランでできること</b><br>・15,000品目以上の食品データで食事を記録<br>・体重・運動の記録とグラフ<br>・公式LINEでトレーナーに相談</div><button type='button' id='trEndNo' style='display:block;width:100%;margin-top:6px;padding:8px;border:0;background:none;color:#999;font:inherit;font-size:12px'>無料プランで続ける</button></div>";document.body.appendChild(o);document.getElementById('trEndNo').onclick=()=>o.remove();document.getElementById('trEndGo').onclick=()=>{o.remove();upsell('full','')}}catch(e){}}
 function payThx(){try{if(subPlan().why!=='paid')return;let v='';try{v=localStorage.getItem('ebPaidThx')||''}catch(e){}if(v||document.getElementById('payT'))return;const h=document.getElementById('home');if(!h)return;const d=document.createElement('div');d.id='payT';d.className='card';d.style.cssText='background:#e8f6ee;border:2px solid #1f9d62;margin-top:8px;position:relative';d.innerHTML="<button type='button' onclick='try{localStorage.setItem(&quot;ebPaidThx&quot;,&quot;1&quot;)}catch(e){}this.parentNode.remove()' style='position:absolute;top:8px;right:8px;width:auto;margin:0;padding:2px 10px;background:#fff;color:#0f6b40;border:1px solid #1f9d62;border-radius:999px;font-size:13px'>×</button><b style='font-size:16px'>🎉 お申し込みありがとうございます！</b><div style='margin-top:6px;line-height:1.7'>お支払いを確認しました。今日から<b>やせるバディプレミアムプラン</b>のすべての機能が使えます。<br>写真でのカロリー計算、外食ナビ、バディAI相談など、どんどん使ってくださいね！</div>";h.prepend(d)}catch(e){}}
-function payBanner(){try{payThx();const _pd=String(BOOT.payReq||'').slice(0,10),_old=_pd&&(Date.parse(today()+'T00:00:00Z')-Date.parse(_pd+'T00:00:00Z'))/864e5>2;if(!BOOT.payReq||_old||subPlan().why==='paid'||String(subPlan().until||'')>='2090'){const x=document.getElementById('payB');if(x)x.remove();return}const h=document.getElementById('home');if(!h||document.getElementById('payB'))return;const d=document.createElement('div');d.id='payB';d.className='card';d.style.cssText='background:#fff7e0;border:2px solid #e8a33d;margin-top:8px';d.innerHTML="<b style='font-size:16px'>💳 お支払いの画面を開きました</b><div style='margin-top:6px;line-height:1.7'>お支払いがお済みの方は、スタッフが確認してプランを切り替えます（通常1日以内）。<br>まだの方は、「申し込む」からお手続きください。<br><span class='mu' style='font-size:12px'>プランが切り替わるか、2日たつと、この表示は消えます。</span></div>";h.prepend(d)}catch(e){}}
+function payBanner(){try{payThx();const _pd=String(BOOT.payReq||'').slice(0,10),_old=_pd&&(Date.parse(today()+'T00:00:00Z')-Date.parse(_pd+'T00:00:00Z'))/864e5>2;if(!BOOT.payReq||_old||subPlan().why==='paid'||subPlan().sq||String(subPlan().until||'')>='2090'){const x=document.getElementById('payB');if(x)x.remove();return}const h=document.getElementById('home');if(!h||document.getElementById('payB'))return;const d=document.createElement('div');d.id='payB';d.className='card';d.style.cssText='background:#fff7e0;border:2px solid #e8a33d;margin-top:8px';d.innerHTML="<b style='font-size:16px'>💳 お支払いの画面を開きました</b><div style='margin-top:6px;line-height:1.7'>お支払いがお済みの方は、スタッフが確認してプランを切り替えます（通常1日以内）。<br>まだの方は、「申し込む」からお手続きください。<br><span class='mu' style='font-size:12px'>プランが切り替わるか、2日たつと、この表示は消えます。</span></div>";h.prepend(d)}catch(e){}}
 function bellInit(){if(document.getElementById('bellB'))return;const n=BOOT.notices||[],s=EXTRA.seen();let un=0;for(const x of n){if(x.id===s)break;un++}const nn=un;un+=(BOOT.msgs||[]).length;const b=document.createElement('button');b.id='bellB';b.type='button';b.setAttribute('aria-label','お知らせ');b.style.cssText='position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;z-index:30;width:40px;height:40px;margin:0;padding:0;border-radius:50%;border:1px solid var(--ln);background:var(--card);font-size:20px;line-height:38px;text-align:center';b.innerHTML='🔔'+(un?`<span style='position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e33;color:#fff;font-size:11px;font-weight:700;line-height:18px'>${un}</span>`:'');document.body.appendChild(b);
  b.onclick=()=>{const m=BOOT.msgs||[];let o=document.getElementById('bellv');if(o)o.remove();o=document.createElement('div');o.id='bellv';o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:60px 12px 12px';
  o.innerHTML=`<div class='card' style='max-width:520px;width:100%;max-height:80vh;overflow:auto;margin:0'><div style='display:flex;justify-content:space-between;align-items:center'><b style='font-size:17px'>🔔 お知らせ</b><button type='button' class='s' id='bellx' style='width:auto;margin:0;padding:4px 12px'>閉じる</button></div>${m.map(x=>`<div style='border-top:1px solid var(--ln);padding:10px 0;margin-top:8px'><b><span style='color:#e33'>● </span>📝 トレーナーから</b><div style='white-space:pre-wrap;margin-top:4px'>${esc(x.text)}</div></div>`).join('')}${n.map((x,i)=>`<div style='border-top:1px solid var(--ln);padding:10px 0;margin-top:8px'><b>${i<nn?`<span style='color:#e33'>● </span>`:''}${esc(x.title)}</b> <span class='mu' style='font-size:12px'>${esc(x.at)}</span><div style='white-space:pre-wrap;margin-top:4px'>${esc(x.text)}</div></div>`).join('')}${!m.length&&!n.length?`<p class='mu'>お知らせはありません</p>`:''}</div>`;
@@ -1083,9 +1204,265 @@ window.__fresh=function(b){try{const SK={goal:'eb_goal',meals:'eb_meals',weights
   scroll()};
 })();
 </script>
+<script type='text/plain' id='appsrc3'>
+// ==== やせるバディ 新しい画面（UI2・2026/12/1） ====
+// デザインはChatGPTの実装セット（00_Claude_UI仕様.md・preview）どおり。データと保存はこれまでの仕組みをそのまま使う。
+(function(){
+const U2={v:null,prev:'home',txt:{d:null,t:null,n:''},res:null,hd:null,wr:'7'};window.U2=U2;
+const IC={
+home:'<path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/>',
+hist:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+scale:'<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M7 9q5-3 10 0l-2 4H9Zm5 4 2-3"/>',
+plan:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>',
+cam:'<path d="M5 7h3l2-3h4l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3"/>',
+pen:'<path d="m4 16-1 5 5-1L21 7l-4-4ZM14 6l4 4"/>',
+gear:'<path d="m10 3-1 3-3 1-3-1-1 4 3 2v2l-2 2 2 4 3-1 2 1 1 2 4-1 1-3 2-1 3 1 1-4-3-2V9l2-2-2-3-3 1-2-1-1-2Z"/><circle cx="12" cy="12" r="3"/>',
+back:'<path d="m15 5-7 7 7 7"/>',next:'<path d="m9 5 7 7-7 7"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+meal:'<path d="M3 12h18a8 8 0 0 1-7 8h-4a8 8 0 0 1-7-8Zm3 0a5 5 0 0 1 6-5 4 4 0 0 1 6 5M9 21h6"/>',
+check:'<path d="m5 12 4 4L19 6"/>',trash:'<path d="M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7"/>',
+lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/>',
+fq:'<path d="M12 3a9 9 0 0 0-8 13l-1 5 5-2a9 9 0 1 0 4-16Z"/><path d="M9 9a3 3 0 1 1 4 3l-1 1m0 3h.01"/>',
+dine:'<path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18m13-18c-4 2-6 6-6 11h6m0-11v18"/>',
+ai:'<rect x="3" y="8" width="18" height="12" rx="5"/><path d="M12 8V5M8 13h.01m8 0h.01M9 16q3 2 6 0"/><circle cx="12" cy="4" r="1"/>',
+cmt:'<path d="M4 4h16a1 1 0 0 1 1 1v11H9l-5 4v-4H3V5a1 1 0 0 1 1-1Zm3 5h10m-10 4h7"/>',
+trend:'<path d="M4 4v16h16M7 15l4-4 4 2 5-6"/>',
+recipe:'<path d="M3 10h18v5a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5Zm2-3h14M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M1 12h2m18 0h2"/>',
+video:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/>',
+calc:'<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8 6h8v3H8Zm0 7h1m6 0h1m-8 4h1m6 0h1"/>'};
+const ic=(k,s)=>'<svg class="u2i" width="'+(s||24)+'" height="'+(s||24)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>';
+const BUD='<svg width="120" height="76" viewBox="0 0 120 76" aria-hidden="true"><g stroke="#17372D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path fill="#FFFDF4" d="M14 69v-9c0-13 10-23 25-23h11c12 0 20 8 23 18l-6 14Z"/><circle fill="#FFFDF4" cx="43" cy="28" r="18"/><path fill="none" d="M34 26q2-3 4 0m10 0q2-3 4 0m-13 6q4 5 8 0"/><path fill="#C9E88D" d="M60 69v-8c0-9 7-17 17-17h10c8 0 16 7 16 17v8Z"/><circle fill="#C9E88D" cx="81" cy="36" r="14"/><path fill="none" d="M74 35q2-2 3 0m8 0q2-2 3 0m-10 5q3 3 6 0m16-17 5-4m-9 0 2-5m4 14 6-1"/></g></svg>';
+const LOGO='https://everybuddy-gym.com/yaseru-buddy/logo.png';
+const prem=()=>PRANK[subPlan().plan]>=PRANK.full;
+const fmt=n=>Math.round(+n||0).toLocaleString();
+const r1x=n=>Math.round((+n||0)*10)/10;
+const jd=s=>{const d=new Date(s+'T00:00:00');return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'};
+const jdw=s=>{const d=new Date(s+'T00:00:00');return jd(s)+'（'+'日月火水木金土'[d.getDay()]+'）'};
+const addDay=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayTot=dt=>{const t={k:0,p:0,f:0,c:0};meals.filter(m=>m.date===dt).forEach(m=>{t.k+=+m.k||0;t.p+=+m.p||0;t.f+=+m.f||0;t.c+=+m.c||0});return t};
+const evt=n=>{try{google.script.run.withFailureHandler(function(){}).evLog(TOKEN,n)}catch(e){}};window.u2evt=evt;
+const curType=()=>{const h=new Date().getHours();return h<3?'s':h<10?'b':h<15?'l':h<23?'d':'s'};
+
+// ---- 枠（上の帯・下のタブ・画面の入れ物） ----
+function frame(){
+ if(document.getElementById('u2v'))return;
+ const m=document.querySelector('main');
+ const hd=document.createElement('header');hd.id='u2hd';hd.innerHTML='<div class="u2brand"><img src="'+LOGO+'" alt="" width="40" height="40"><b>やせるバディ</b></div><div class="u2hr"><span id="u2bell"></span><button type="button" class="u2ib" aria-label="設定" onclick="myPage()">'+ic('gear')+'</button></div>';
+ m.insertBefore(hd,m.firstChild);
+ const v=document.createElement('div');v.id='u2v';m.appendChild(v);
+ const nv=document.createElement('nav');nv.id='u2nav';
+ nv.innerHTML=[['home','ホーム','home'],['hist','履歴','hist'],['wt','体重','scale'],['plan','プラン','plan']].map(x=>'<button type="button" data-u="'+x[0]+'">'+ic(x[2])+'<span>'+x[1]+'</span></button>').join('');
+ nv.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=document.activeElement;try{a&&a.blur&&a.blur()}catch(e){}show(b.dataset.u==='home'?'home':'u2'+b.dataset.u)});
+ document.body.appendChild(nv);
+ let tries=0;const mv=setInterval(function(){const b=document.getElementById('bellB'),s=document.getElementById('u2bell');if(b&&s&&b.parentNode!==s){s.appendChild(b)}if(++tries>40||(b&&b.parentNode===s))clearInterval(mv)},250);
+}
+const OLD=['home','add','sug','goal','trend','tk'];
+const VIEWS={};
+let oldShow=null;
+const newShow=function(t){
+ if(t==='home')t='u2home';
+ const v=document.getElementById('u2v');
+ if(VIEWS[t]){
+  OLD.forEach(x=>{const e=document.getElementById(x);if(e)e.hidden=true});
+  v.hidden=false;U2.v=t;window.CUR=t==='u2home'?'home':t;
+  const tab=({u2home:'home',u2hist:'hist',u2wt:'wt',u2plan:'plan'})[t]||({u2txt:'home',u2res:'home',u2done:'home',u2lim:'home',u2cam:'home',u2trial:'plan',u2wrec:'wt'})[t]||'';
+  document.querySelectorAll('#u2nav button').forEach(b=>b.classList.toggle('on',b.dataset.u===tab));
+  document.documentElement.classList.toggle('u2sub',!['u2home','u2hist','u2wt','u2plan'].includes(t));
+  try{window.scrollTo(0,0)}catch(e){}
+  v.innerHTML=VIEWS[t]();const b=BIND[t];if(b)b();return;
+ }
+ v.hidden=true;document.documentElement.classList.add('u2sub');U2.v=t;
+ document.querySelectorAll('#u2nav button').forEach(b=>b.classList.remove('on'));
+ oldShow(t);
+ const e=document.getElementById(t);if(e&&!document.getElementById('u2bk_'+t)){const b=document.createElement('button');b.type='button';b.id='u2bk_'+t;b.className='u2oldbk';b.innerHTML=ic('back')+'<span>戻る</span>';b.onclick=()=>show(U2.prev||'home');e.insertBefore(b,e.firstChild)}
+};
+const BIND={};
+const top_=(title,back)=>'<div class="u2top">'+(back?'<button type="button" class="u2ib" aria-label="戻る" onclick="show(\''+back+'\')">'+ic('back')+'</button>':'<span class="u2ib"></span>')+'<h1>'+title+'</h1><span class="u2ib"></span></div>';
+
+// ---- ホーム ----
+VIEWS.u2home=function(){
+ U2.prev='home';
+ const t=dayTot(today()),g=goal&&goal.k?goal:null,pl=(typeof planSum==='function'?planSum():{})||{};
+ const left=g?Math.round(g.k-t.k-(pl.k||0)):null;
+ const nums=g?'<div class="u2two"><div><div class="u2lb">今日食べた</div><div class="u2n30">'+fmt(t.k)+'<small>kcal</small></div></div><div class="u2left'+(left<0?' over':'')+'"><div class="u2lb">'+(left<0?'今日のオーバー':'今日の残り')+'</div><div class="u2n44">'+fmt(Math.abs(left))+'<small>kcal</small></div></div></div>'
+  :'<div class="u2lb">今日食べた</div><div class="u2n44 u2c">'+fmt(t.k)+'<small>kcal</small></div>';
+ const pfc='<div class="u2pfc">'+[['たんぱく質',t.p],['脂質',t.f],['炭水化物',t.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt(x[1])+'<small>g</small></div></div>').join('')+'</div>';
+ const cta=g?'':'<button type="button" class="u2link" onclick="show(\'goal\')"><span>今日の残りがわかるようにする</span>'+ic('next',20)+'</button>';
+ const P=prem();
+ const bPhoto='<button type="button" id="u2ph" class="'+(P?'u2b1':'u2b2')+'">'+ic('cam')+'<span>写真で記録</span>'+(P?'':'<em class="u2tag">プレミアム</em>')+'</button>';
+ const bTxt='<button type="button" class="'+(P?'u2b2':'u2b1')+'" onclick="show(\'u2txt\')">'+ic('pen')+'<span>文字で記録</span></button>';
+ const bW='<button type="button" class="u2b2 u2b3" onclick="show(\'u2wrec\')">'+ic('scale')+'<span>体重を記録</span></button>';
+ const ms=meals.filter(m=>m.date===today()),ord={b:0,l:1,d:2,s:3};
+ const rows=ms.length?'<h2 class="u2h2">今日の記録</h2>'+ms.slice().sort((a,b)=>ord[a.type]-ord[b.type]).map(m=>'<button type="button" class="u2row" onclick="U2.hd=\''+m.date+'\';show(\'u2hist\')"><span class="u2rico">'+ic('meal')+'</span><span class="u2rt"><b>'+TY[m.type]+'</b><small>'+esc(m.name)+'</small></span><span class="u2rk">'+fmt(m.k)+'<small>kcal</small></span>'+ic('next',20)+'</button>').join(''):'';
+ return '<section class="u2pad">'+'<div class="u2card u2sum">'+nums+pfc+cta+'</div>'+'<div class="u2acts">'+(P?bPhoto+bTxt:bTxt+bPhoto)+bW+'</div>'+rows+'</section>';
+};
+BIND.u2home=function(){const b=document.getElementById('u2ph');if(b)b.onclick=photoGo};
+// 写真で記録：プレミアムは1回押すとすぐカメラ。無料はお試しの案内へ
+function photoGo(){
+ if(!prem()){U2.want='photo';show('u2trial');return}
+ evt('cam_tap');
+ let i=document.getElementById('u2cam');
+ if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');i.id='u2cam';i.hidden=true;document.body.appendChild(i);
+  i.onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;U2.prev='home';show('add');try{const pc=document.getElementById('phc');if(pc&&pc.onchange)pc.onchange({target:{files:[f],value:''}})}catch(x){}}}
+ i.value='';i.click();
+}
+window.u2photo=photoGo;
+
+// ---- 文字で記録 ----
+VIEWS.u2txt=function(){
+ const s=U2.txt;if(!s.d||s.d>today())s.d=today();if(!s.t)s.t=curType();
+ return top_('文字で記録','home')+'<section class="u2pad u2form">'+
+ '<label class="u2lab" for="u2d">日付</label><div class="u2inwrap"><input id="u2d" type="date" max="'+today()+'" value="'+s.d+'"></div>'+
+ '<div class="u2lab">食事の種類</div><div class="u2seg" role="radiogroup">'+Object.keys(TY).map(k=>'<button type="button" role="radio" aria-checked="'+(k===s.t)+'" data-t="'+k+'" class="'+(k===s.t?'on':'')+'">'+TY[k]+'</button>').join('')+'</div>'+
+ '<label class="u2lab" for="u2n">食べたもの</label><div class="u2help">料理名と量を入力</div><textarea id="u2n" rows="5" placeholder="例：おにぎり1個、ゆで卵1個">'+esc(s.n||'')+'</textarea>'+
+ '<div id="u2msg" class="u2err" role="alert"></div>'+
+ '<div class="u2foot"><button type="button" id="u2calc" class="u2b1 u2big">計算する</button></div></section>';
+};
+BIND.u2txt=function(){
+ const s=U2.txt;evt('txt_open');
+ document.getElementById('u2d').onchange=e=>{const v=e.target.value;s.d=v&&v<=today()?v:today()};
+ document.querySelectorAll('.u2seg button').forEach(b=>b.onclick=()=>{s.t=b.dataset.t;document.querySelectorAll('.u2seg button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)})});
+ const n=document.getElementById('u2n');n.oninput=()=>{s.n=n.value};
+ document.getElementById('u2calc').onclick=u2calc;
+};
+async function u2calc(){
+ const s=U2.txt,n=(s.n||'').trim(),msg=document.getElementById('u2msg'),btn=document.getElementById('u2calc');
+ if(!n){msg.textContent='食べたものを入力してください。';return}msg.textContent='';
+ let items=null,src='';
+ try{const d=dictCalc(n,'');if(d&&!d.miss.length){items=d.items.map(x=>({name:x.name,amount:x.amount,k:+x.kcal,p:+x.p,f:+x.f,c:+x.c}));src='dict'}}catch(e){}
+ if(!items){
+  btn.disabled=true;btn.textContent='計算しています…';
+  try{const r=await run('aiMeal',TOKEN,n,'');
+   const it=Array.isArray(r&&r.items)?r.items.filter(x=>x&&typeof x==='object').slice(0,15):[];
+   const ok=x=>Number.isFinite(+x)&&+x>=0&&+x<5000;
+   if(!it.length||!it.every(x=>ok(x.kcal)&&ok(x.p)&&ok(x.f)&&ok(x.c)))throw new Error('うまく計算できませんでした。書き方を変えて、もう一度お試しください。');
+   items=it.map(x=>({name:String(x.name||'').slice(0,40),amount:String(x.amount||'').slice(0,30),k:+x.kcal,p:+x.p,f:+x.f,c:+x.c}));src='ai';
+  }catch(e){btn.disabled=false;btn.textContent='計算する';const m=String(e&&e.message||'').replace(/^Error:\s*/,'');if(/^PLAN:/.test(m)){show('u2lim');return}msg.textContent=m||'うまくいきませんでした。通信の良いところで、もう一度お試しください。';return}
+ }
+ U2.res={items:items,src:src,date:s.d,type:s.t,name:n};evt('calc_ok');show('u2res');
+}
+
+// ---- 計算結果 ----
+VIEWS.u2res=function(){
+ const R=U2.res;if(!R)return VIEWS.u2txt();
+ const t=R.items.reduce((a,x)=>({k:a.k+x.k,p:a.p+x.p,f:a.f+x.f,c:a.c+x.c}),{k:0,p:0,f:0,c:0});
+ return top_('計算結果','u2txt')+'<section class="u2pad"><h2 class="u2h2">記録する内容を確認</h2><div class="u2card u2list">'+
+ R.items.map((x,i)=>'<div class="u2it"><b>'+esc(x.name)+'</b><small>'+esc(x.amount||'')+'</small><span class="u2rk">'+fmt(x.k)+'<small>kcal</small></span><button type="button" class="u2ib" aria-label="'+esc(x.name)+'を直す" onclick="show(\'u2txt\')">'+ic('pen',20)+'</button></div>').join('')+'</div>'+
+ '<div class="u2card u2tot"><em class="u2est">推定値</em><div class="u2totk"><span class="u2lb">合計</span><span class="u2n44">'+fmt(t.k)+'<small>kcal</small></span></div><div class="u2pfc">'+[['たんぱく質',t.p],['脂質',t.f],['炭水化物',t.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt(x[1])+'<small>g</small></div></div>').join('')+'</div></div>'+
+ '<div id="u2msg" class="u2err" role="alert"></div><div class="u2foot u2foot2"><button type="button" class="u2b2 u2big" onclick="show(\'u2txt\')">内容を直す</button><button type="button" id="u2save" class="u2b1 u2big">この内容で保存</button></div></section>';
+};
+BIND.u2res=function(){document.getElementById('u2save').onclick=function(){
+ const R=U2.res;if(!R)return;const first=!meals.length;
+ const t=R.items.reduce((a,x)=>({k:a.k+x.k,p:a.p+x.p,f:a.f+x.f,c:a.c+x.c}),{k:0,p:0,f:0,c:0});
+ const m={id:'m'+Date.now(),date:R.date,name:R.name,type:R.type,k:Math.round(t.k),p:r1x(t.p),f:r1x(t.f),c:r1x(t.c),est:true};
+ meals.push(m);sv(K.meals,meals);evt(first?'save_first':'save');
+ U2.txt={d:null,t:null,n:''};U2.last=m;U2.res=null;
+ if(first||!(goal&&goal.k))show('u2done');else{show('home');u2toast('「'+m.name+'」を'+TY[m.type]+'に保存しました')}
+}};
+
+// ---- 1食目の記録完了 ----
+VIEWS.u2done=function(){
+ const m=U2.last||{},t=dayTot(m.date||today()),g=goal&&goal.k;
+ return '<div class="u2top"><button type="button" class="u2tb" onclick="show(\'home\')">'+ic('back')+'<span>ホームに戻る</span></button></div><section class="u2pad u2center">'+
+ '<div class="u2ok">'+ic('check',32)+'</div><h1 class="u2big1">'+(meals.length<=1?'1食目を記録しました':'記録しました')+'</h1>'+
+ '<div class="u2card u2left2"><div class="u2lb">'+(m.date===today()||!m.date?'今日食べた量':jd(m.date)+'に食べた量')+'</div><div class="u2n44">'+fmt(t.k)+'<small>kcal</small></div>'+
+ [['たんぱく質',t.p],['脂質',t.f],['炭水化物',t.c]].map(x=>'<div class="u2kv"><span>'+x[0]+'</span><b>'+fmt(x[1])+'<small>g</small></b></div>').join('')+'</div>'+
+ (g?'':'<div class="u2promo"><b>今日の残りを知りたい方へ</b>'+BUD+'<button type="button" class="u2b1 u2big" onclick="show(\'goal\')">今日の残りがわかるようにする</button></div>')+
+ '<button type="button" class="u2b2 u2big" onclick="show(\'home\')">ホームに戻る</button></section>';
+};
+
+// ---- カード登録のあと（?go=photo）：最初に「カメラを開く」 ----
+VIEWS.u2cam=function(){
+ return '<section class="u2pad u2center u2full"><div class="u2camb">'+ic('cam',40)+'</div><h1 class="u2big1">'+(prem()?'お試しが始まりました':'写真で記録')+'</h1><p class="u2sub2">さっそく、いま食べるものを撮ってみましょう</p><button type="button" class="u2b1 u2big" onclick="u2photo()">'+ic('cam')+'<span>カメラを開く</span></button><button type="button" class="u2b2 u2big" onclick="show(\'home\')">ホームに戻る</button></section>';
+};
+// ---- 無料計算の上限 ----
+VIEWS.u2lim=function(){
+ const lim=BOOT.freeLimit||3,used=!!subPlan().trialUsed;
+ return '<section class="u2pad u2center u2full">'+'<div class="u2bigic">'+ic('calc',64)+'</div><h1 class="u2big1">今日の無料計算を<br>使い切りました</h1><p class="u2sub2">無料のAI計算は1日'+lim+'回です<br>次回は明日使えます</p>'+
+ '<button type="button" class="u2b1 u2big" onclick="'+(used?'show(\'u2plan\')':'show(\'u2trial\')')+'">'+(used?'月280円のプランを見る':'7日間無料で試す')+'</button>'+(used?'':'<div class="u2sub2">終了後は月280円</div>')+
+ '<button type="button" class="u2b2 u2big" onclick="U2.hd=today();show(\'u2hist\')">今日の記録を見る</button></section>';
+};
+
+// ---- お試しの案内（写真を選んだ無料の人） ----
+VIEWS.u2trial=function(){
+ const used=!!subPlan().trialUsed;evt('trial_view');
+ return top_('','home')+'<section class="u2pad u2center">'+'<div class="u2camb">'+ic('cam',40)+'</div>'+
+ '<h1 class="u2big1">'+(used?'月280円で写真記録':'7日間無料で試す')+'</h1><p class="u2sub2">写真を撮るだけで、食事を記録</p>'+
+ (used?'<div class="u2price"><div><span>月額</span><b>280<small>円</small></b></div></div>':'<div class="u2price"><div><span>最初の7日間</span><b>0<small>円</small></b></div><div><span>8日目から</span><b><small>月</small>280<small>円</small></b></div><p>解約しない場合は自動継続</p></div>')+
+ '<ul class="u2chk"><li>'+ic('check',20)+'解約は「プラン」から</li><li>'+ic('check',20)+'解約しても記録は残ります</li><li>'+ic('check',20)+'カード情報はSquareが管理し、やせるバディには保存されません</li></ul>'+
+ '<button type="button" class="u2b1 u2big" onclick="u2evt(\'card_open\');trStart(this)">Squareで登録して'+(used?'始める':'試す')+'</button><button type="button" class="u2b2 u2big" onclick="show(\'u2txt\')">文字で記録する</button></section>';
+};
+
+// ---- 履歴 ----
+VIEWS.u2hist=function(){
+ const d=U2.hd&&U2.hd<=today()?U2.hd:today();U2.hd=d;
+ const ms=meals.filter(m=>m.date===d),ord={b:0,l:1,d:2,s:3};
+ return '<section class="u2pad"><h1 class="u2tt">食事の履歴</h1><div class="u2dnav"><button type="button" class="u2sq" aria-label="前の日" onclick="U2.hd=\''+addDay(d,-1)+'\';show(\'u2hist\')">'+ic('back')+'</button><label class="u2dbox">'+jdw(d)+ic('cal',20)+'<input type="date" max="'+today()+'" value="'+d+'" onchange="if(this.value){U2.hd=this.value;show(\'u2hist\')}"></label><button type="button" class="u2sq" aria-label="次の日" '+(d>=today()?'disabled':'')+' onclick="U2.hd=\''+addDay(d,1)+'\';show(\'u2hist\')">'+ic('next')+'</button></div>'+
+ (ms.length?ms.slice().sort((a,b)=>ord[a.type]-ord[b.type]).map(m=>'<div class="u2card u2hrow" id="h_'+m.id+'"><button type="button" class="u2row u2rowin" onclick="U2.op=U2.op===\''+m.id+'\'?null:\''+m.id+'\';show(\'u2hist\')"><span class="u2rico">'+ic('meal')+'</span><span class="u2rt"><b>'+TY[m.type]+'</b><small>'+esc(m.name)+'</small></span><span class="u2rk">'+fmt(m.k)+'<small>kcal</small></span>'+ic('next',20)+'</button>'+
+  (U2.op===m.id?'<div class="u2hdet"><div class="u2pfc u2pfcs">'+[['たんぱく質',m.p],['脂質',m.f],['炭水化物',m.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt(x[1])+'<small>g</small></div></div>').join('')+'</div><div class="u2foot2"><button type="button" class="u2b2" onclick="U2.prev=\'u2hist\';mealDate=\''+m.date+'\';editId=\''+m.id+'\';show(\'add\');setTimeout(function(){var e=document.getElementById(\'en\');if(e)e.scrollIntoView({block:\'center\'})},300)">'+ic('pen',20)+'編集する</button><button type="button" class="u2b2 u2del" onclick="U2.dq=\''+m.id+'\';show(\'u2hist\')">'+ic('trash',20)+'削除する</button></div>'+
+  (U2.dq===m.id?'<div class="u2conf"><b>この記録を削除しますか？</b><div class="u2foot2"><button type="button" class="u2b2" onclick="U2.dq=null;show(\'u2hist\')">戻る</button><button type="button" class="u2b1 u2red" onclick="u2del(\''+m.id+'\')">削除する</button></div></div>':'')+'</div>':'')+'</div>').join(''):'<div class="u2card u2empty">この日の記録はまだありません。</div>')+'</section>';
+};
+window.u2del=function(id){const m=meals.find(x=>x.id===id);meals=meals.filter(x=>x.id!==id);sv(K.meals,meals);try{if(m&&String(id).startsWith('ln'))run('delMeal',TOKEN,id).catch(function(){})}catch(e){}U2.dq=null;U2.op=null;show('u2hist');u2toast('削除しました')};
+
+// ---- 体重 ----
+VIEWS.u2wt=function(){
+ U2.prev='u2wt';wts=ld('eb_w',{});const ds=Object.keys(wts).sort(),last=ds[ds.length-1],cur=last?wts[last]:null;
+ const n=U2.wr==='30'?30:7,from=addDay(today(),-(n-1)),pts=ds.filter(d=>d>=from);
+ let svg='<div class="u2empty">'+(pts.length?'2日分以上の記録でグラフが出ます。':ds.length?'この期間の記録はありません。':'まだ体重の記録がありません。')+'</div>';
+ if(pts.length>=2){const v=pts.map(d=>+wts[d]),mn=Math.floor(Math.min(...v)-.5),mx=Math.ceil(Math.max(...v)+.5),W=320,H=180,L=34,B=22,T=8;
+  const x=d=>L+(W-L-8)*((new Date(d)-new Date(from))/864e5)/(n-1),y=k=>T+(H-T-B)*(1-(k-mn)/((mx-mn)||1));
+  const grid=[0,1,2,3,4].map(i=>{const k=mn+(mx-mn)*i/4;return '<line x1="'+L+'" x2="'+(W-8)+'" y1="'+y(k)+'" y2="'+y(k)+'" stroke="#DCE7DF"/><text x="'+(L-4)+'" y="'+(y(k)+4)+'" text-anchor="end">'+r1x(k).toFixed(1)+'</text>'}).join('');
+  const P=pts.map(d=>x(d)+','+y(+wts[d])).join(' ');
+  const lab=[pts[0],pts[Math.floor(pts.length/2)],pts[pts.length-1]].filter((d,i,a)=>a.indexOf(d)===i).map(d=>'<text x="'+x(d)+'" y="'+(H-4)+'" text-anchor="middle">'+(+d.slice(5,7))+'/'+(+d.slice(8))+'</text>').join('');
+  svg='<svg viewBox="0 0 '+W+' '+H+'" class="u2chart" role="img" aria-label="体重のグラフ">'+grid+'<polyline fill="none" stroke="#096347" stroke-width="2.5" points="'+P+'"/>'+pts.map(d=>'<circle cx="'+x(d)+'" cy="'+y(+wts[d])+'" r="3.5" fill="#fff" stroke="#096347" stroke-width="2"/>').join('')+lab+'</svg>'}
+ return '<section class="u2pad"><h1 class="u2tt">体重の記録</h1><div class="u2card u2cw"><div><div class="u2lb">現在の体重</div><div class="u2n44">'+(cur!=null?cur:'—')+'<small>kg</small></div></div><button type="button" class="u2b1" onclick="show(\'u2wrec\')">体重を記録</button></div>'+
+ '<div class="u2card"><div class="u2seg u2seg2">'+[['7','7日'],['30','30日']].map(r=>'<button type="button" class="'+(U2.wr===r[0]?'on':'')+'" onclick="U2.wr=\''+r[0]+'\';show(\'u2wt\')">'+r[1]+'</button>').join('')+'</div><div class="u2lb" style="margin-top:12px">体重（kg）</div>'+svg+'</div>'+
+ '<button type="button" class="u2card u2row" onclick="show(\'goal\')"><span class="u2rt"><b>体重の目標を見る</b></span>'+ic('next',20)+'</button></section>';
+};
+VIEWS.u2wrec=function(){
+ const d=U2.wd&&U2.wd<=today()?U2.wd:today();U2.wd=d;wts=ld('eb_w',{});
+ return top_('体重を記録',U2.prev==='u2wt'?'u2wt':'home')+'<section class="u2pad u2form"><div class="u2center">'+ic('scale',64)+'</div>'+
+ '<label class="u2lab" for="u2wd">日付</label><div class="u2inwrap"><input id="u2wd" type="date" max="'+today()+'" value="'+d+'"></div>'+
+ '<label class="u2lab" for="u2wv">体重</label><div class="u2unit"><input id="u2wv" inputmode="decimal" placeholder="例：65.2" value="'+(wts[d]??'')+'"><span>kg</span></div><div id="u2msg" class="u2err" role="alert"></div>'+
+ '<div class="u2foot"><button type="button" id="u2wsv" class="u2b1 u2big">保存する</button></div></section>';
+};
+BIND.u2wrec=function(){
+ document.getElementById('u2wd').onchange=e=>{const v=e.target.value;U2.wd=v&&v<=today()?v:today();document.getElementById('u2wv').value=wts[U2.wd]??''};
+ document.getElementById('u2wsv').onclick=()=>{const v=Math.round(parseFloat(String(document.getElementById('u2wv').value).normalize('NFKC'))*10)/10;if(!(v>=20&&v<=300)){document.getElementById('u2msg').textContent='体重を数字で入力してください（例：65.2）。';return}
+  wts[U2.wd]=v;sv('eb_w',wts);const back=U2.prev==='u2wt'?'u2wt':'home';U2.wd=null;show(back);u2toast('体重 '+v+'kg を記録しました')};
+};
+
+// ---- プラン（今回は仮。プラン画面・プレミアム機能の一覧は次の作業で仕上げる） ----
+VIEWS.u2plan=function(){
+ U2.prev='u2plan';const p=subPlan(),P=prem();
+ const md=s=>s?(+String(s).slice(5,7))+'月'+(+String(s).slice(8,10))+'日':'';
+ const st=P?(p.why==='trial'?'無料お試し中':'やせるバディプレミアム'):'無料プラン';
+ const rows=P&&p.why==='trial'&&p.until?'<div class="u2kv"><span>無料期間の終了</span><b>'+md(p.until)+'</b></div><div class="u2kv"><span>初回請求日</span><b>'+md(addDay(String(p.until).slice(0,10),1))+'</b></div>':'';
+ const F=[['cam','写真で記録',"u2photo()"],['fq','これ食べていい？',"show('add')"],['cal','今日の予定',"show('sug')"],['dine','外食ナビ',"show('sug')"],['ai','バディAI相談',"show('tk')"],['cmt','週1コメント',"show('trend')"],['trend','月1ふりかえり',"show('trend')"],['recipe','MYレシピ',"recOpen()"],['video','トレーニング動画',"show('sug')"]];
+ return '<section class="u2pad"><h1 class="u2tt">プラン</h1><div class="u2stat">'+st+'</div>'+
+ (rows||P?'<div class="u2card">'+rows+(P?'<div class="u2kv"><span>月額</span><b class="u2n30">280<small>円</small></b></div>':'')+'</div>':'')+
+ (P?'<button type="button" class="u2b2 u2big" onclick="myPage()">解約手続きへ</button><p class="u2sub2">解約後も記録は残ります</p>':'<button type="button" class="u2b2 u2big u2tl" onclick="show(\'u2trial\')"><span>'+(p.trialUsed?'月280円のプランを見る':'7日間無料で試す')+'</span>'+ic('next',20)+'</button>')+
+ '<h2 class="u2h2">'+(P?'プレミアムの機能':'プレミアムで使える機能')+'</h2><div class="u2grid">'+F.map(f=>'<button type="button" class="u2tile" onclick="'+(P?f[2]:"show('u2trial')")+'">'+(P?'':'<span class="u2lk">'+ic('lock',18)+'</span>')+ic(f[0],32)+'<span>'+f[1]+'</span></button>').join('')+'</div></section>';
+};
+
+function u2toast(t){let o=document.getElementById('u2toast');if(o)o.remove();o=document.createElement('div');o.id='u2toast';o.setAttribute('role','status');o.textContent=t;document.body.appendChild(o);setTimeout(()=>{try{o.remove()}catch(e){}},2600)}
+window.u2toast=u2toast;
+
+// ---- 起動（テスト用：?ui=2 で新しい画面。まだ本番の全員には出さない） ----
+function start(){if(window.show===newShow)return;evt('ui2_on');oldShow=window.show;window.show=newShow;document.documentElement.classList.add('ui2');frame();try{window.top.postMessage('eb-ready','*')}catch(e){}if(!document.getElementById('consent')||document.getElementById('consent').hidden){if(U2.go==='photo'){evt('back_from_card');show('u2cam')}else show('home')}}
+function on(){try{if(localStorage.getItem('ebUI2')==='1')return true}catch(e){}return !!BOOT.ui2}
+// 12/1 開いた直後はスマホに保存した前回のデータで判断するため、新しいデータが届いたときにもう一度判断する
+try{const of=window.__fresh;window.__fresh=function(b){let r;try{r=of&&of.apply(this,arguments)}catch(x){}try{if(b&&b.ui2){try{localStorage.setItem('ebUI2','1')}catch(x){}}if(on())start()}catch(x){}return r}}catch(e){}
+// 12/1 速く開く版（GitHub Pagesのa.html）には google.script.url がないので、URLは自分で読む
+if(!(window.google&&google.script&&google.script.url)){try{const q=new URLSearchParams(location.search);U2.go=q.get('go')||'';if(q.get('ui')==='2')localStorage.setItem('ebUI2','1');if(q.get('ui')==='1')localStorage.removeItem('ebUI2')}catch(e){}}
+// 12/1 LINEの中などで場所の取得が返ってこない場合にそなえ、すぐにも判断する
+try{if(on())start()}catch(e){}
+try{google.script.url.getLocation(function(l){const p=(l&&l.parameter)||{};U2.go=p.go||'';if(p.ui==='2')try{localStorage.setItem('ebUI2','1')}catch(e){}if(p.ui==='1')try{localStorage.removeItem('ebUI2')}catch(e){}if(on())start()})}catch(e){if(on())start()}
+})();
+</script>
 <script>
 (function(){var T=(new URLSearchParams(location.search).get('t')||''),S={home:new URLSearchParams(location.search).get('home')==='1',liff:new URLSearchParams(location.search).get('liff')==='1'}||{},KY='ebBoot_'+String(T).slice(0,12),c=null,started=false;try{c=JSON.parse(localStorage.getItem(KY)||'null')}catch(e){}
-function go(b){b.home=!!S.home;b.liff=!!S.liff;window.__BOOT=b;['appsrc1','appsrc2'].forEach(function(id){var s=document.createElement('script');s.text=document.getElementById(id).textContent;document.body.appendChild(s)})}
+function go(b){b.home=!!S.home;b.liff=!!S.liff;window.__BOOT=b;['appsrc1','appsrc2','appsrc3'].forEach(function(id){var s=document.createElement('script');s.text=document.getElementById(id).textContent;document.body.appendChild(s)})}
 function save(b){try{localStorage.setItem(KY,JSON.stringify(b))}catch(e){}}
 if(S.full){save(S.full);go(S.full);return}
 if(c){started=true;go(c)}
