@@ -418,6 +418,34 @@ html.ui2 button:disabled{opacity:.45;cursor:default}
 .u2qlb{font-size:13px;color:#52685E;white-space:nowrap}
 .u2fcol{display:flex;flex-direction:column;gap:12px}
 .u2fcol button{width:100%}
+
+.u2fi{padding:0 0 16px}
+.u2fi+.u2fi{padding-top:16px;border-top:1px solid #DCE7DF}
+.u2fil{display:block;font-size:14px;font-weight:700;color:#17372D;margin:0 0 4px}
+.u2fi input{min-height:48px;border:1px solid #A3B5AA;border-radius:12px;background:#FFFFFF;font-size:16px}
+.u2fi .u2te{margin:4px 0 8px;color:#A12C2C;min-height:0}
+.u2fi .u2te:empty{margin:0 0 8px}
+.u2tdel{display:block;margin:8px 0 0 auto;min-height:44px;padding:0 12px;border:0;background:transparent;color:#52685E;font:inherit;font-size:14px;font-weight:700}
+.u2tadd{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:48px;border:1px solid #A3B5AA;border-radius:12px;background:#FFFFFF;color:#096347;font:inherit;font-size:16px;font-weight:700}
+.u2cmtv .u2seg2 button{min-height:48px;font-size:16px;font-weight:700}
+.u2cmtv .u2seg2 button.on{background:#096347;color:#FFFFFF}
+.u2cmtv .u2seg2{margin-bottom:16px}
+.u2cmtv .u2cmh{padding:16px;row-gap:6px}
+.u2cmtv .u2cmh span{font-size:14px;color:#52685E}
+.u2cmtv .u2cmh h2{font-size:18px;margin:0}
+.u2cmtv .u2cmb{white-space:normal}
+.u2cmtv .u2mh .u2cmb{padding:16px}
+.u2cmtv .u2cmb p{margin:0 0 12px;font-size:16px;line-height:1.65;white-space:pre-wrap}
+.u2cmtv .u2cmb p:last-child{margin-bottom:0}
+.u2cmtv .u2card+.u2card{margin-top:12px}
+.u2stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(9.5em,calc(50% - 4px)),1fr));gap:8px;margin:0 0 8px}
+.u2st{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 12px;border:1px solid #DCE7DF;border-radius:12px;background:#FFFFFF;color:#17372D;font:inherit;text-align:left;min-width:0}
+.u2st span{display:flex;flex-direction:column;min-width:0}
+.u2st b{font-size:15px;font-weight:700}
+.u2st small{font-size:13px;color:#52685E}
+.u2st.on{background:#DFF1E1;border-color:#DFF1E1;color:#096347}
+.u2st .u2i{flex:none}
+.u2fi input{display:block;width:100%;box-sizing:border-box}
 </style></head><body><main>
 <header class="eb-hd"><img src="https://everybuddy-oita.github.io/app/icon-192.png" alt=""><div><b>Every Buddy</b><small>PERSONAL GYM</small></div><span class="mu" id="date"></span><button type="button" id="myBtn" onclick="myPage()" aria-label="マイページ"><i>👤</i>マイページ</button></header>
 <div class="mu" id="sync" style="font-size:12px">☁ 「保存する」を押した記録は、クラウドに安全に保管されます</div>
@@ -1621,23 +1649,38 @@ window.u2photo=photoGo;
 // ---- 文字で記録 ----
 VIEWS.u2txt=function(){
  const s=U2.txt;if(!s.d||s.d>today())s.d=today();if(!s.t)s.t=curType();
+ if(!Array.isArray(s.rows)||!s.rows.length){const L=String(s.n||'').split(/[、,\n]/).map(x=>x.trim()).filter(Boolean).slice(0,15);s.rows=L.length?L.map(n=>({n:n.slice(0,40),a:''})):[{n:'',a:''}]}
  return top_('文字で記録','home')+'<section class="u2pad u2form">'+
  '<label class="u2lab" for="u2d">日付</label><div class="u2inwrap"><input id="u2d" type="date" max="'+today()+'" value="'+s.d+'"></div>'+
  '<div class="u2lab">食事の種類</div><div class="u2seg" role="radiogroup">'+Object.keys(TY).map(k=>'<button type="button" role="radio" aria-checked="'+(k===s.t)+'" data-t="'+k+'" class="'+(k===s.t?'on':'')+'">'+TY[k]+'</button>').join('')+'</div>'+
- '<label class="u2lab" for="u2n">食べたもの</label><div class="u2help">料理名と量を入力</div><textarea id="u2n" rows="5" placeholder="例：おにぎり1個、ゆで卵1個">'+esc(s.n||'')+'</textarea>'+
- '<div id="u2msg" class="u2err" role="alert"></div>'+
- '<div class="u2foot"><button type="button" id="u2calc" class="u2b1 u2big">計算する</button></div></section>';
+ (s.bulk?'<label class="u2lab" for="u2n">食べたもの</label><div class="u2help">料理名と量を入力</div><textarea id="u2n" rows="5" placeholder="例：おにぎり1個、ゆで卵1個">'+esc(s.n||'')+'</textarea><div id="u2msg" class="u2err" role="alert"></div><button type="button" class="u2more" id="u2tmode">1品ずつ入力</button>'
+ :'<div class="u2lab">食べたもの</div><div id="u2trs"></div><div id="u2msg" class="u2err" role="alert"></div><button type="button" class="u2more" id="u2tmode">まとめて入力</button>')+
+ '<div class="u2foot u2fst"><button type="button" id="u2calc" class="u2b1 u2big" style="width:100%">計算する</button></div></section>';
 };
+function u2trows(){const s=U2.txt,w=$i('u2trs');if(!w)return;const many=s.rows.length>1;
+ w.innerHTML=s.rows.map((r,i)=>'<div class="u2fi"><label class="u2fil" for="u2tn'+i+'">料理名</label><input id="u2tn'+i+'" type="text" data-ti="'+i+'" data-tk="n" value="'+esc(r.n||'')+'" placeholder="例：おにぎり" maxlength="40"><div class="u2err u2te" id="u2te'+i+'" role="alert"></div><label class="u2fil" for="u2ta'+i+'">量（わかる範囲で）</label><input id="u2ta'+i+'" type="text" data-ti="'+i+'" data-tk="a" value="'+esc(r.a||'')+'" placeholder="例：1袋、200g、お茶碗1杯" maxlength="30">'+(many?'<button type="button" class="u2tdel" data-del="'+i+'" aria-label="'+(i+1)+'品目を削除">削除</button>':'')+'</div>').join('')+
+ (s.rows.length<15?'<button type="button" class="u2tadd" id="u2tadd">'+ic('plus',20)+'<span>料理を追加</span></button>':'');
+ w.querySelectorAll('[data-ti]').forEach(el=>el.oninput=()=>{s.rows[+el.dataset.ti][el.dataset.tk]=el.value;const e=$i('u2te'+el.dataset.ti);if(e)e.textContent='';const m=$i('u2msg');if(m)m.textContent=''});
+ w.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const i=+b.dataset.del,r=s.rows[i];if(((r.n||'').trim()||(r.a||'').trim())&&!confirm((r.n||'').trim()?'「'+r.n.trim()+'」を削除しますか？':'この料理を削除しますか？'))return;s.rows.splice(i,1);if(!s.rows.length)s.rows=[{n:'',a:''}];u2trows();const f=$i('u2tn'+Math.min(i,s.rows.length-1));if(f)f.focus()});
+ const a=$i('u2tadd');if(a)a.onclick=()=>{if(s.rows.length>=15)return;s.rows.push({n:'',a:''});u2trows();const f=$i('u2tn'+(s.rows.length-1));if(f){f.focus();f.scrollIntoView({block:'center'})}};
+}
 BIND.u2txt=function(){
  const s=U2.txt;evt('txt_open');
  document.getElementById('u2d').onchange=e=>{const v=e.target.value;s.d=v&&v<=today()?v:today()};
  document.querySelectorAll('.u2seg button').forEach(b=>b.onclick=()=>{s.t=b.dataset.t;document.querySelectorAll('.u2seg button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)})});
- const n=document.getElementById('u2n');n.oninput=()=>{s.n=n.value};
+ const n=document.getElementById('u2n');if(n)n.oninput=()=>{s.n=n.value};
+ u2trows();
+ $i('u2tmode').onclick=()=>{if(s.bulk){s.bulk=0;s.rows=null}else{s.n=s.rows.filter(r=>(r.n||'').trim()||(r.a||'').trim()).map(r=>(r.n||'').trim()+(r.a||'').trim()).join('、');s.bulk=1}const y=scrollY;show('u2txt');scrollTo(0,y)};
  document.getElementById('u2calc').onclick=u2calc;
 };
 async function u2calc(){
- const s=U2.txt,n=(s.n||'').trim(),msg=document.getElementById('u2msg'),btn=document.getElementById('u2calc');
- if(!n){msg.textContent='食べたものを入力してください。';return}msg.textContent='';
+ const s=U2.txt,msg=document.getElementById('u2msg'),btn=document.getElementById('u2calc');let n,noA=null;
+ if(s.bulk){n=(s.n||'').trim();if(!n){msg.textContent='食べたものを入力してください。';return}}
+ else{const F=[];let bad=-1;s.rows.forEach((r,i)=>{const a=(r.n||'').trim(),b=(r.a||'').trim();if(!a&&!b)return;if(!a&&bad<0)bad=i;F.push({n:a,a:b})});
+  if(!F.length){const e=$i('u2te0');if(e)e.textContent='料理名を入力してください';const f=$i('u2tn0');if(f)f.focus();return}
+  if(bad>=0){const e=$i('u2te'+bad);if(e)e.textContent='料理名を入力してください';const f=$i('u2tn'+bad);if(f)f.focus();return}
+  n=F.map(r=>r.n+r.a).join('、');noA=F.map(r=>!r.a);if(!noA.some(Boolean))noA=null;U2.tF=F}
+ msg.textContent='';
  let items=null,src='';
  try{const d=dictCalc(n,'');if(d&&!d.miss.length){items=d.items.map(x=>({name:x.name,amount:x.amount,k:+x.kcal,p:+x.p,f:+x.f,c:+x.c}));src='dict'}}catch(e){}
  if(!items){
@@ -1649,7 +1692,7 @@ async function u2calc(){
    items=it.map(x=>({name:String(x.name||'').slice(0,40),amount:String(x.amount||'').slice(0,30),k:+x.kcal,p:+x.p,f:+x.f,c:+x.c}));src='ai';
   }catch(e){btn.disabled=false;btn.textContent='計算する';const m=String(e&&e.message||'').replace(/^Error:\s*/,'');if(/^PLAN:/.test(m)){show('u2lim');return}msg.textContent=m||'うまくいきませんでした。通信の良いところで、もう一度お試しください。';return}
  }
- U2.res={items:items,src:src,date:s.d,type:s.t,name:n};evt('calc_ok');show('u2res');
+ U2.res={items:items,src:src,date:s.d,type:s.t,name:n,noA:noA,F:noA?U2.tF:null};evt('calc_ok');show('u2res');
 }
 
 // ---- 計算結果 ----
@@ -1657,7 +1700,7 @@ VIEWS.u2res=function(){
  const R=U2.res;if(!R)return VIEWS.u2txt();
  const t=R.items.reduce((a,x)=>({k:a.k+x.k,p:a.p+x.p,f:a.f+x.f,c:a.c+x.c}),{k:0,p:0,f:0,c:0});
  return top_('計算結果','u2txt')+'<section class="u2pad"><h2 class="u2h2">記録する内容を確認</h2><div class="u2card u2list u2plist">'+
- R.items.map((x,i)=>'<div class="u2it"><b>'+esc(x.name)+'</b>'+(x.amount?'<small>'+esc(x.amount)+'</small>':'')+'<span class="u2rk">'+fmt(x.k)+'<small>kcal</small></span><button type="button" class="u2ib" aria-label="'+esc(x.name)+'を直す" onclick="show(\'u2txt\')">'+ic('pen',20)+'</button></div>').join('')+'</div>'+
+ R.items.map((x,i)=>'<div class="u2it"><b>'+esc(x.name)+'</b>'+(()=>{let e=false;if(R.noA){if(R.noA.length===R.items.length)e=R.noA[i];else e=(R.F||[]).some(f=>!f.a&&f.n&&(String(x.name).indexOf(f.n)>=0||f.n.indexOf(String(x.name))>=0))}const d=[x.amount||'',e?'量は推定':''].filter(Boolean).join(' · ');return d?'<small>'+esc(d)+'</small>':''})()+'<span class="u2rk">'+fmt(x.k)+'<small>kcal</small></span><button type="button" class="u2ib" aria-label="'+esc(x.name)+'を直す" onclick="show(\'u2txt\')">'+ic('pen',20)+'</button></div>').join('')+'</div>'+
  '<div class="u2card u2tot"><em class="u2est">推定値</em><div class="u2totk"><span class="u2lb">合計</span><span class="u2n44">'+fmt(t.k)+'<small>kcal</small></span></div><div class="u2pfc">'+[['たんぱく質',t.p],['脂質',t.f],['炭水化物',t.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt1(x[1])+'<small>g</small></div></div>').join('')+'</div></div>'+
  '<div id="u2msg" class="u2err" role="alert"></div><div class="u2foot u2fst u2fcol"><button type="button" id="u2save" class="u2b1 u2big">この内容で保存</button><button type="button" class="u2b2 u2big" onclick="show(\'u2txt\')">内容を直す</button></div></section>';
 };
@@ -2038,6 +2081,11 @@ minus:'<path d="M5 12h14"/>',plus:'<path d="M12 5v14M5 12h14"/>'});
 const TYI={b:'bowl',l:'meal',d:'bowl',s:'meal'};
 const lrow=(icn,t,f,r)=>'<button type="button" class="u2lr2" onclick="'+f+'">'+(icn?'<span class="u2lri">'+ic(icn)+'</span>':'')+'<span class="u2lrt">'+t+'</span>'+(r?'<b class="u2lrv">'+r+'</b>':'')+ic('next',20)+'</button>';
 
+function u2stg(td){const ms=meals.filter(m=>m.date===td),w=ld('eb_w',{})||{},ex=(ld('eb_ex',[])||[]).filter(x=>x&&x.date===td);
+ const cell=(lb,on,go,off)=>'<button type="button" class="u2st'+(on?' on':'')+'" onclick="'+go+'" aria-label="'+lb+' '+(on?'記録済み':off)+'">'+ic(on?'check':'plus',20)+'<span><b>'+lb+'</b><small>'+(on?'記録済み':off)+'</small></span></button>';
+ const hs="U2.hm=0;U2.hd='"+td+"';show('u2hist')";
+ return '<div class="u2stg">'+[['b','朝食','記録する'],['l','昼食','記録する'],['d','夕食','記録する'],['s','間食','食べたときに']].map(x=>{const on=ms.some(m=>m.type===x[0]);return cell(x[1],on,on?hs:"U2.txt.d='"+td+"';U2.txt.t='"+x[0]+"';show('u2txt')",x[2])}).join('')+'</div><div class="u2stg">'+
+ cell('体重',w[td]!=null&&w[td]!=='',"U2.wd='"+td+"';show('u2wrec')",'記録する')+cell('運動',ex.length>0,"U2.exd='"+td+"';show('u2exrec')",'運動したときに')+'</div>'}
 // ---- ホーム（01修正版：今日の数字と週のゴールを1枚に → 記録 → 今日の食事 → 新改の今日の食事 → 体脂肪率 → 遺伝子検査・紹介・ヘルプ） ----
 VIEWS.u2home=function(){
  U2.prev='home';const td=today(),t=dayTot(td),g=goal&&goal.k?goal:null,pl=(typeof planSum==='function'?planSum():{})||{},P=prem(),st=stTick();
@@ -2059,7 +2107,7 @@ VIEWS.u2home=function(){
  const tag=P?'':'<em class="u2tag">プレミアム</em>';
  const list='<div class="u2card u2list2">'+(P?'':lrow('cam','写真で記録'+tag,'u2photo()'))+lrow('img','アルバムから選ぶ'+tag,'u2album()')+(P?lrow('pen','文字で記録',"show('u2txt')"):'')+lrow('scale','体重を記録',"show('u2wrec')")+(g?lrow('meal','次に食べるものを探す',"u2evt('next_tap');show('u2next')"):'')+'</div>';
  const ms=meals.filter(m=>m.date===td),ord={b:0,l:1,d:2,s:3},types=Object.keys(TY).filter(k=>ms.some(m=>m.type===k)).sort((a,b)=>ord[a]-ord[b]);
- const meal='<div class="u2card"><h2 class="u2ct">今日の食事</h2>'+(types.length?types.map(k=>{const kk=ms.filter(m=>m.type===k).reduce((a,m)=>a+(+m.k||0),0);return '<button type="button" class="u2lr2" onclick="U2.hm=0;U2.hd=\''+td+'\';show(\'u2hist\')"><span class="u2lri">'+ic(TYI[k]||'meal')+'</span><span class="u2lrt">'+TY[k]+'</span><b class="u2lrv">'+fmt(kk)+' <small>kcal</small></b>'+ic('next',20)+'</button>'}).join('')+'<button type="button" class="u2more" onclick="U2.hm=0;U2.hd=\''+td+'\';show(\'u2hist\')">今日の食事をすべて見る'+ic('next',18)+'</button>':'<p class="u2sub2" style="margin:0">まだ記録がありません。</p>')+'</div>';
+ const meal='<div class="u2card"><h2 class="u2ct">今日の記録</h2>'+u2stg(td)+(types.length?types.map(k=>{const kk=ms.filter(m=>m.type===k).reduce((a,m)=>a+(+m.k||0),0);return '<button type="button" class="u2lr2" onclick="U2.hm=0;U2.hd=\''+td+'\';show(\'u2hist\')"><span class="u2lri">'+ic(TYI[k]||'meal')+'</span><span class="u2lrt">'+TY[k]+'</span><b class="u2lrv">'+fmt(kk)+' <small>kcal</small></b>'+ic('next',20)+'</button>'}).join('')+'<button type="button" class="u2more" onclick="U2.hm=0;U2.hd=\''+td+'\';show(\'u2hist\')">今日の食事をすべて見る'+ic('next',18)+'</button>':'<p class="u2sub2" style="margin:0">まだ記録がありません。</p>')+'</div>';
  let shk='';try{const S=BOOT.shk;if(S&&S.on&&(S.today||[]).length){shk='<div class="u2card"><h2 class="u2ct">新改の今日の食事</h2>'+S.today.slice().sort((a,b)=>(ord[a.t]||0)-(ord[b.t]||0)).map(x=>'<div class="u2lr2 u2lrs"><span class="u2lri">'+ic('bowl')+'</span><span class="u2lrt">'+esc(x.n)+'</span><b class="u2lrv">'+fmt(x.k)+' <small>kcal</small></b></div>').join('')+(S.memo?'<p class="u2sub2">新改のひと言：'+esc(S.memo)+'</p>':'')+'</div>'}}catch(e){}
  let bf='';try{const B=ld('eb_bf',{})||{},bd=Object.keys(B).sort().pop();if(bd)bf='<button type="button" class="u2card u2bf" onclick="show(\'u2fat\')"><span><b class="u2ct">前回の体脂肪率</b><small>'+jd(bd)+'</small></span><span class="u2n30">'+B[bd]+'<small>%</small></span></button>'}catch(e){}
  let msg='';try{if((BOOT.msgs||[]).length)msg='<div class="u2card u2list2">'+lrow('cmt','トレーナーから新着メッセージ','cmtOpen()')+'</div>'}catch(e){}
@@ -2148,10 +2196,12 @@ window.u2newsOpen=function(){const n=BOOT.notices||[],m=BOOT.msgs||[];U2.newsM=m
 setInterval(function(){const b=document.getElementById('bellB');if(b&&isUi2()&&!b.dataset.u2n){b.dataset.u2n='1';b.onclick=u2newsOpen}},500);
 
 // ---- コメント・レポート（05修正版：週1コメント／月1レポートを切り替え → 最新を読みやすく → 過去のコメント） ----
+const u2dj=d=>{const m=String(d||'').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);return m?m[1]+'年'+(+m[2])+'月'+(+m[3])+'日':String(d||'')};
+const u2paras=t=>String(t||'').split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('');
 VIEWS.u2cmt=function(){U2.prev='u2cmt';const k=U2.ck||'weekly',L=(BOOT.hist||[]).filter(x=>(x.kind||'weekly')===k).slice().sort((a,b)=>String(b.at||'')<String(a.at||'')?-1:1),a=L[0],old=L.slice(1);
- return top_('コメント・レポート','home')+'<section class="u2pad"><div class="u2seg u2seg2">'+[['weekly','週1コメント'],['monthly','月1レポート']].map(x=>'<button type="button" class="'+(k===x[0]?'on':'')+'" onclick="U2.ck=\''+x[0]+'\';U2.cold=0;show(\'u2cmt\')">'+x[1]+'</button>').join('')+'</div>'+
- (a?'<div class="u2card u2mh"><div class="u2cmh">'+ic('doc')+'<span>'+esc(a.at||'')+'</span><h2>'+(k==='weekly'?'今週の振り返り':'今月の振り返り')+'</h2></div><p class="u2cmb">'+esc(a.text||'')+'</p></div>':'<div class="u2card u2empty">'+(k==='weekly'?'週1コメント':'月1レポート')+'はまだ届いていません。</div>')+
- (old.length?(U2.cold?'<h2 class="u2h2">過去の'+(k==='weekly'?'コメント':'レポート')+'</h2>'+old.map(x=>'<div class="u2card"><div class="u2nd">'+esc(x.at||'')+'</div><p class="u2cmb">'+esc(x.text||'')+'</p></div>').join(''):'<div class="u2card u2list2">'+lrow('','過去の'+(k==='weekly'?'コメント':'レポート')+'を見る（'+old.length+'件）',"U2.cold=1;show('u2cmt')")+'</div>'):'')+'</section>'};
+ return top_('コメント・レポート','home')+'<section class="u2pad u2cmtv"><div class="u2seg u2seg2">'+[['weekly','週1コメント'],['monthly','月1レポート']].map(x=>'<button type="button" class="'+(k===x[0]?'on':'')+'" onclick="U2.ck=\''+x[0]+'\';U2.cold=0;show(\'u2cmt\')">'+x[1]+'</button>').join('')+'</div>'+
+ (a?'<div class="u2card u2mh"><div class="u2cmh">'+ic('doc')+'<span>'+esc(u2dj(a.at))+'</span><h2>'+(k==='weekly'?'今週の振り返り':'今月の振り返り')+'</h2></div><div class="u2cmb">'+u2paras(a.text)+'</div></div>':'<div class="u2card u2empty">'+(k==='weekly'?'週1コメント':'月1レポート')+'はまだ届いていません。</div>')+
+ (old.length?(U2.cold?'<h2 class="u2h2">過去の'+(k==='weekly'?'コメント':'レポート')+'</h2>'+old.map(x=>'<div class="u2card"><div class="u2nd">'+esc(u2dj(x.at))+'</div><div class="u2cmb">'+u2paras(x.text)+'</div></div>').join(''):'<div class="u2card u2list2">'+lrow('','過去の'+(k==='weekly'?'コメント':'レポート')+'を見る（'+old.length+'件）',"U2.cold=1;show('u2cmt')")+'</div>'):'')+'</section>'};
 window.cmtOpen=function(){show('u2cmt')};
 
 
