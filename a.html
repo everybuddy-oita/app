@@ -1266,7 +1266,7 @@ const newShow=function(t){
  if(VIEWS[t]){
   OLD.forEach(x=>{const e=document.getElementById(x);if(e)e.hidden=true});
   v.hidden=false;U2.v=t;window.CUR=t==='u2home'?'home':t;
-  const tab=({u2home:'home',u2hist:'hist',u2wt:'wt',u2plan:'plan'})[t]||({u2txt:'home',u2res:'home',u2done:'home',u2lim:'home',u2cam:'home',u2trial:'plan',u2wrec:'wt',u2goalw:'home',u2next:'home',u2gene:'home',u2ref:'home',u2help:'home'})[t]||'';
+  const tab=({u2home:'home',u2hist:'hist',u2wt:'wt',u2plan:'plan'})[t]||({u2txt:'home',u2res:'home',u2done:'home',u2lim:'home',u2cam:'home',u2trial:'plan',u2wrec:'wt',u2goalw:'home',u2next:'home',u2gene:'home',u2ref:'home',u2help:'home',u2ok:'home',u2pace:'home',u2ex:'hist'})[t]||'';
   document.querySelectorAll('#u2nav button').forEach(b=>b.classList.toggle('on',b.dataset.u===tab));
   document.documentElement.classList.toggle('u2sub',!['u2home','u2hist','u2wt','u2plan'].includes(t));
   try{window.scrollTo(0,0)}catch(e){}
@@ -1275,7 +1275,9 @@ const newShow=function(t){
  v.hidden=true;document.documentElement.classList.add('u2sub');U2.v=t;
  document.querySelectorAll('#u2nav button').forEach(b=>b.classList.remove('on'));
  oldShow(t);
- const e=document.getElementById(t);if(e&&!document.getElementById('u2bk_'+t)){const b=document.createElement('button');b.type='button';b.id='u2bk_'+t;b.className='u2oldbk';b.innerHTML=ic('back')+'<span>戻る</span>';b.onclick=()=>show(U2.prev||'home');e.insertBefore(b,e.firstChild)}
+ const e=document.getElementById(t);const addBk=()=>{if(e&&!e.hidden&&!document.getElementById('u2bk_'+t)){const b=document.createElement('button');b.type='button';b.id='u2bk_'+t;b.className='u2oldbk';b.innerHTML=ic('back')+'<span>戻る</span>';b.onclick=()=>show(U2.prev||'home');e.insertBefore(b,e.firstChild)}};addBk();
+ // 古い画面が自分で描き直したとき（提案のシートを閉じたときなど）も「戻る」を付け直す
+ if(e&&!e._u2bkObs){e._u2bkObs=new MutationObserver(()=>{if(U2.v===t)addBk()});e._u2bkObs.observe(e,{childList:true})}
 };
 const BIND={};
 const top_=(title,back)=>'<div class="u2top">'+(back?'<button type="button" class="u2ib" aria-label="戻る" onclick="show(\''+back+'\')">'+ic('back')+'</button>':'<span class="u2ib"></span>')+'<h1>'+title+'</h1><span class="u2ib"></span></div>';
@@ -1326,42 +1328,45 @@ VIEWS.u2home=function(){
   :'<div class="u2lb">今日食べた</div><div class="u2n44 u2c">'+fmt(t.k)+'<small>kcal</small></div>';
  const pfc='<div class="u2pfc">'+[['たんぱく質',t.p],['脂質',t.f],['炭水化物',t.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt(x[1])+'<small>g</small></div></div>').join('')+'</div>';
  let badge='';try{if(pl.k){const n=planGet().map(id=>(PSTY.find(x=>x[0]===id)||[])[1]).concat(BOOT.busyRes&&BOOT.busyRes.k?[BOOT.busyRes.n]:[]).filter(Boolean).join('・');badge='<button type="button" class="u2link" onclick="show(\'sug\')"><span>今日の予定：'+esc(n)+'（約'+fmt(pl.k)+'kcalを先に引いています）</span>'+ic('next',20)+'</button>'}}catch(e){}
- const cta=g?'<button type="button" class="u2link" onclick="show(\'u2next\')"><span>次に食べるものを探す</span>'+ic('next',20)+'</button>':'<button type="button" class="u2link" onclick="show(\'goal\')"><span>今日の残りがわかるようにする</span>'+ic('next',20)+'</button>';
+ const cta=g?'<button type="button" class="u2link" onclick="u2evt(\'next_tap\');show(\'u2next\')"><span>次に食べるものを探す</span>'+ic('next',20)+'</button>':'<button type="button" class="u2link" onclick="show(\'goal\')"><span>今日の残りがわかるようにする</span>'+ic('next',20)+'</button>';
  const P=prem(),st=stTick();
  const bPhoto='<button type="button" id="u2ph" class="'+(P?'u2b1':'u2b2')+'">'+ic('cam')+'<span>写真で記録</span>'+(P?'':'<em class="u2tag">プレミアム</em>')+'</button>';
  const bTxt='<button type="button" class="'+(P?'u2b2':'u2b1')+'" onclick="show(\'u2txt\')">'+ic('pen')+'<span>文字で記録</span></button>';
  const bW='<button type="button" class="u2b2 u2b3" onclick="show(\'u2wrec\')">'+ic('scale')+'<span>体重を記録</span></button>';
+ const bAlb='<button type="button" class="u2b2" onclick="u2album()"><span>アルバムから選ぶ</span>'+(P?'':'<em class="u2tag">プレミアム</em>')+'</button>';
  // 段階3：今日の記録を終える／昨日の確認（前日分だけ）
  let fin='';const y=addDay(td,-1);
- if(st.lv===3&&g){if(meals.some(m=>m.date===y)&&st.done.indexOf(y)<0&&st.skip!==y)fin='<div class="u2card"><b>昨日の食事は、これですべて記録できましたか？</b><div class="u2acts"><button type="button" class="u2b1" onclick="u2stDone(\''+y+'\')">すべて記録した</button><button type="button" class="u2b2" onclick="U2.hd=\''+y+'\';show(\'u2hist\')">まだ追加する</button><button type="button" class="u2b2" onclick="u2stSkip(\''+y+'\')">あとで</button></div></div>';
+ if(st.lv===3&&g){if(meals.some(m=>m.date===y)&&st.done.indexOf(y)<0&&st.skip!==y)fin='<div class="u2card"><b>昨日の食事は、これですべて記録できましたか？</b><div class="u2acts"><button type="button" class="u2b1" onclick="u2stDone(\''+y+'\')">すべて記録した</button><button type="button" class="u2b2" onclick="U2.hm=0;U2.hd=\''+y+'\';show(\'u2hist\')">まだ追加する</button><button type="button" class="u2b2" onclick="u2stSkip(\''+y+'\')">あとで</button></div></div>';
   if(meals.some(m=>m.date===td)&&st.done.indexOf(td)<0)fin+='<button type="button" class="u2b2 u2big" onclick="u2stDone(\''+td+'\')">この日の記録を終える</button>'}
  const ai='<button type="button" class="u2link" onclick="'+(P?'show(\'tk\')':'U2.want=\'ai\';show(\'u2trial\')')+'"><span>バディAIに相談する'+(P?'':'　<em class="u2tag">プレミアム</em>')+'</span>'+ic('next',20)+'</button>';
  const ms=meals.filter(m=>m.date===td),ord={b:0,l:1,d:2,s:3},so=ms.slice().sort((a,b)=>ord[a.type]-ord[b.type]);
- const rows=ms.length?'<h2 class="u2h2">今日の食事</h2>'+so.slice(0,3).map(m=>'<button type="button" class="u2row" onclick="U2.hd=\''+m.date+'\';show(\'u2hist\')"><span class="u2rico">'+ic('meal')+'</span><span class="u2rt"><b>'+TY[m.type]+'</b><small>'+esc(m.name)+'</small></span><span class="u2rk">'+fmt(m.k)+'<small>kcal</small></span>'+ic('next',20)+'</button>').join('')+(ms.length>3?'<button type="button" class="u2link" onclick="U2.hd=\''+td+'\';show(\'u2hist\')"><span>今日の食事をすべて見る（'+ms.length+'件）</span>'+ic('next',20)+'</button>':''):'';
+ const rows=ms.length?'<h2 class="u2h2">今日の食事</h2>'+so.slice(0,3).map(m=>'<button type="button" class="u2row" onclick="U2.hm=0;U2.hd=\''+m.date+'\';show(\'u2hist\')"><span class="u2rico">'+ic('meal')+'</span><span class="u2rt"><b>'+TY[m.type]+'</b><small>'+esc(m.name)+'</small></span><span class="u2rk">'+fmt(m.k)+'<small>kcal</small></span>'+ic('next',20)+'</button>').join('')+(ms.length>3?'<button type="button" class="u2link" onclick="U2.hm=0;U2.hd=\''+td+'\';show(\'u2hist\')"><span>今日の食事をすべて見る（'+ms.length+'件）</span>'+ic('next',20)+'</button>':''):'';
  // 新改の今日の食事（公開がある日だけ）
  let shk='';try{const S=BOOT.shk;if(S&&S.on&&(S.today||[]).length){const TN={b:'朝食',l:'昼食',d:'夕食',s:'間食'};shk='<h2 class="u2h2">新改の今日の食事</h2><div class="u2card">'+S.today.slice().sort((a,b)=>(ord[a.t]||0)-(ord[b.t]||0)).map(x=>'<div class="u2kv"><span>'+(TN[x.t]||'')+'　'+esc(x.n)+'</span><b>'+fmt(x.k)+'<small>kcal</small></b></div>').join('')+(S.memo?'<p class="u2sub2">新改のひと言：'+esc(S.memo)+'</p>':'')+'</div>'}}catch(e){}
  // 体脂肪率（記録したことがある人だけ・測定日つき）
  let bf='';try{const B=ld('eb_bf',{})||{},bd=Object.keys(B).sort().pop();if(bd)bf='<button type="button" class="u2row" onclick="show(\'u2wt\')"><span class="u2rt"><b>前回の体脂肪率　'+B[bd]+' %</b><small>'+jd(bd)+'</small></span>'+ic('next',20)+'</button>'}catch(e){}
  let msg='';try{if((BOOT.msgs||[]).length)msg='<button type="button" class="u2row" onclick="cmtOpen()"><span class="u2rico">'+ic('cmt')+'</span><span class="u2rt"><b>トレーナーから新着メッセージ</b></span>'+ic('next',20)+'</button>'}catch(e){}
  const foot='<div class="u2card">'+[['遺伝子検査について見る',"show('u2gene')"],['友だちに紹介する',"show('u2ref')"],['ヘルプ・サポート',"show('u2help')"]].map(x=>'<button type="button" class="u2link" onclick="'+x[1]+'"><span>'+x[0]+'</span>'+ic('next',20)+'</button>').join('')+'</div><p class="u2sub2 u2center">カロリー・栄養の数字は、食品データやAIによる推定値です</p>';
- return '<section class="u2pad">'+celBox(st)+'<div class="u2card u2sum">'+nums+pfc+badge+cta+'</div>'+goalBox(st)+fin+'<div class="u2acts">'+(P?bPhoto+bTxt:bTxt+bPhoto)+bW+'</div>'+ai+rows+shk+bf+msg+foot+'</section>';
+ return '<section class="u2pad">'+celBox(st)+'<div class="u2card u2sum">'+nums+pfc+badge+cta+'</div>'+goalBox(st)+fin+'<div class="u2acts">'+(P?bPhoto+bAlb+bTxt:bTxt+bPhoto+bAlb)+bW+'</div>'+rows+shk+bf+msg+foot+'</section>';
 };
-BIND.u2home=function(){const b=document.getElementById('u2ph');if(b)b.onclick=photoGo};
+BIND.u2home=function(){const b=document.getElementById('u2ph');if(b)b.onclick=photoGo;
+ // 「次に食べるものを探す」を残すか決めるため、ホームを見た人を1日1回だけ記録（2週間）
+ try{const k='u2hv_'+today();if(!localStorage.getItem(k)){localStorage.setItem(k,'1');evt('home_view')}}catch(e){}};
 // 今週のゴールの詳細（週ごとの目標・最終目標・ペース・前日までの記録）
 VIEWS.u2goalw=function(){U2.prev='u2goalw';const pl=(typeof myPlan==='function')?myPlan():null,c=pl&&pl.current;if(!c)return top_('今週のゴール','home')+'<section class="u2pad"><div class="u2empty">体重の目標を決めると、週ごとのゴールが出ます。</div><button type="button" class="u2b1 u2big" onclick="show(\'goal\')">体重の目標を決める</button></section>';
  const ar=pl.dir<0?'未満':'超え',ds=Object.keys(wts||{}).filter(d=>d>=c.start&&d<=today()).sort(),lw=ds.length?+wts[ds[ds.length-1]]:null;
  const nx=pl.list.filter(x=>x.week>=c.week&&x.week<c.week+2);
  return top_('今週のゴール','home')+'<section class="u2pad"><div class="u2card u2left2"><div class="u2n44">'+c.target+'<small>kg'+ar+'</small></div><div class="u2lb">'+(c.ok?'達成！':(lw==null?'今週の体重を記録しましょう':'あと '+r1h(Math.max(0,pl.dir<0?lw-c.clear:c.clear-lw)).toFixed(1)+' kg'))+'</div><div class="u2kv"><span>第'+c.week+'週／全'+pl.weeks+'週</span><b>'+md(c.start)+'〜'+md(c.due)+'</b></div></div>'+
  '<h2 class="u2h2">今後の2週間のプラン</h2><div class="u2card">'+nx.map(x=>'<div class="u2kv"><span>第'+x.week+'週　'+md(x.start)+'〜'+md(x.due)+'</span><b>'+x.target+'<small>kg'+ar+'</small></b></div>').join('')+'</div>'+
- '<div class="u2card"><button type="button" class="u2link" onclick="show(\'goal\')"><span>最終目標を見る（'+md(pl.endDate)+'までに'+pl.finalTarget+'kg）</span>'+ic('next',20)+'</button><button type="button" class="u2link" onclick="show(\'trend\')"><span>ダイエットのペース</span>'+ic('next',20)+'</button></div>'+
- '<h2 class="u2h2">前日までの記録</h2><button type="button" class="u2row" onclick="U2.hd=\''+addDay(today(),-1)+'\';show(\'u2hist\')"><span class="u2rico">'+ic('cal')+'</span><span class="u2rt"><b>昨日</b><small>記録を確認する</small></span>'+ic('next',20)+'</button></section>'};
+ '<div class="u2card"><button type="button" class="u2link" onclick="show(\'goal\')"><span>最終目標を見る（'+md(pl.endDate)+'までに'+pl.finalTarget+'kg）</span>'+ic('next',20)+'</button><button type="button" class="u2link" onclick="show(\'u2pace\')"><span>ダイエットのペース</span>'+ic('next',20)+'</button></div>'+
+ '<h2 class="u2h2">前日までの記録</h2><button type="button" class="u2row" onclick="U2.hm=0;U2.hd=\''+addDay(today(),-1)+'\';show(\'u2hist\')"><span class="u2rico">'+ic('cal')+'</span><span class="u2rt"><b>昨日</b><small>記録を確認する</small></span>'+ic('next',20)+'</button></section>'};
 // 次に食べるものを探す（今日の提案・食べたいもので探す・プレミアムの提案）
 VIEWS.u2next=function(){U2.prev='u2next';const t=dayTot(today()),g=goal&&goal.k?goal:null,pl=(typeof planSum==='function'?planSum():{})||{},P=prem();const left=g?Math.round(g.k-t.k-(pl.k||0)):null;
- const pr=(n,f)=>'<button type="button" class="u2row" onclick="'+(P?f:'U2.want=\'sug\';show(\'u2trial\')')+'"><span class="u2rt"><b>'+n+(P?'':'　<em class="u2tag">プレミアム</em>')+'</b></span>'+ic('next',20)+'</button>';
+ const pr=(n,f)=>'<button type="button" class="u2row" onclick="u2evt(\'next_use\');'+(P?f:'U2.want=\'sug\';show(\'u2trial\')')+'"><span class="u2rt"><b>'+n+(P?'':'　<em class="u2tag">プレミアム</em>')+'</b></span>'+ic('next',20)+'</button>';
  return top_('次に食べるものを探す','home')+'<section class="u2pad">'+(g?'<div class="u2card u2two"><div><div class="u2lb">今日の残り</div><div class="u2n30">'+fmt(Math.max(0,left))+'<small>kcal</small></div></div><div><div class="u2lb">目標：'+fmt(g.k)+' kcal</div><div class="u2lb">摂取：'+fmt(t.k)+' kcal</div></div></div>':'')+
- '<button type="button" class="u2row" onclick="show(\'sug\')"><span class="u2rt"><b>今日の提案</b><small>残りのカロリーに合わせたメニューを提案します</small></span>'+ic('next',20)+'</button>'+
- '<button type="button" class="u2row" onclick="show(\'sug\');setTimeout(function(){var e=document.getElementById(\'fsCard\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'})},400)"><span class="u2rt"><b>食べたいもので探す</b><small>食べたい料理でメニューを探せます</small></span>'+ic('next',20)+'</button>'+
- pr('これ、食べていい？（食べる前に写真で確認）',"show('add')")+pr('家で作るなら3案',"show('sug')")+pr('外食ナビ',"show('sug')")+pr('今日の予定（外食・飲み会）を入れる',"show('sug');setTimeout(function(){var e=document.getElementById('planCard');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},400)")+'</section>'};
+ '<button type="button" class="u2row" onclick="u2evt(\'next_use\');show(\'sug\')"><span class="u2rt"><b>今日の提案</b><small>残りのカロリーに合わせたメニューを提案します</small></span>'+ic('next',20)+'</button>'+
+ '<button type="button" class="u2row" onclick="u2evt(\'next_use\');u2grp(\'fs\')"><span class="u2rt"><b>食べたいもので探す</b><small>食べたい料理でメニューを探せます</small></span>'+ic('next',20)+'</button>'+
+ pr('これ、食べていい？（食べる前に写真で確認）',"U2.okb='u2next';show('u2ok')")+pr('家で作るなら3案',"u2grp('home')")+pr('外食ナビ',"u2grp('navi')")+pr('今日の予定（外食・飲み会）を入れる',"u2grp('plan')")+'</section>'};
 // 遺伝子検査（内容・料金は本部の基本情報どおり）
 VIEWS.u2gene=function(){U2.prev='u2gene';const line=(BOOT.lineId||'@906txuva'),lu='https:'+'/'+'/line.me/R/oaMessage/'+encodeURIComponent(line)+'/?'+encodeURIComponent('遺伝子検査について知りたいです。');
  return top_('遺伝子検査','home')+'<section class="u2pad"><div class="u2card"><b>検査について</b><p class="u2sub2">糖代謝・タンパク質・脂質代謝のリスクがわかる遺伝子検査です。結果は約2週間で届き、オンラインか店頭で説明します。結果を入れると、食事で特に気をつける栄養がアプリでわかります。</p><div class="u2kv"><span>店頭</span><b>33,000<small>円</small></b></div><div class="u2kv"><span>郵送（遠隔）</span><b>34,000<small>円</small></b></div><a class="u2b1 u2big" href="'+lu+'" target="_blank" rel="noopener" onclick="try{window.top.postMessage({ebOpen:this.href},\'*\')}catch(e){}">検査について問い合わせる</a></div>'+
@@ -1371,15 +1376,23 @@ VIEWS.u2ref=function(){U2.prev='u2ref';return top_('友だちに紹介する','h
 // ヘルプ・サポート
 VIEWS.u2help=function(){U2.prev='u2help';return top_('ヘルプ・サポート','home')+'<section class="u2pad"><div class="u2card">'+[['困ったとき（記録のしかた・保存・写真）','sosOpen()'],['公式LINEで相談する','openSupport()']].map(x=>'<button type="button" class="u2link" onclick="'+x[1]+'"><span>'+x[0]+'</span>'+ic('next',20)+'</button>').join('')+'</div>'+(typeof A2H!=='undefined'&&A2H.link?'<div class="u2card">'+A2H.link()+'</div>':'')+(typeof importHtml==='function'?'<div class="u2card">'+importHtml()+'</div>':'')+'</section>'};
 BIND.u2help=function(){try{A2H.bind()}catch(e){}try{bindImport()}catch(e){}};
-// 写真で記録：プレミアムは1回押すとすぐカメラ。無料はお試しの案内へ
-function photoGo(){
+function photoGo(){u2pick(true)}
+// 写真で記録：カメラ（cap=true）／アルバムから選ぶ（cap=false）。無料はお試しの案内へ
+function u2pick(cap){
  if(!prem()){U2.want='photo';show('u2trial');return}
- evt('cam_tap');
- let i=document.getElementById('u2cam');
- if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');i.id='u2cam';i.hidden=true;document.body.appendChild(i);
+ evt(cap?'cam_tap':'album_tap');
+ const id=cap?'u2cam':'u2alb';let i=document.getElementById(id);
+ if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';if(cap)i.setAttribute('capture','environment');i.id=id;i.hidden=true;document.body.appendChild(i);
   i.onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;U2.prev='home';show('add');try{const pc=document.getElementById('phc');if(pc&&pc.onchange)pc.onchange({target:{files:[f],value:''}})}catch(x){}}}
  i.value='';i.click();
 }
+window.u2album=function(){u2pick(false)};
+// 古い画面の中の決まった場所へ移動（表示を待ってからその場所まで送る）
+window.u2jump=function(v,id){U2.prev=U2.v||'home';show(v);let n=0;const t=setInterval(function(){const e=document.getElementById(id);if(e||++n>50){clearInterval(t);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}},100)};
+// トレーニング動画（一覧を読み込んでから開く）
+// 古い「提案」の中の項目を、その場の下から開く（plan=今日の予定 fs=食べたいもので探す home=自炊 navi=外食ナビ）
+window.u2grp=function(k){U2.prev=U2.v||'home';show('sug');let n=0;const t=setInterval(function(){const ready=k==='navi'?typeof window.eoOpen==='function'&&document.getElementById('sgTop'):(window._sgG&&window._sgG[k]&&window._sgG[k].length);if(ready||++n>60){clearInterval(t);if(ready)try{sgOpen(document.createElement('div'),k)}catch(e){}}},100)};
+window.u2vid=async function(){try{if(typeof VIDS!=='undefined'&&VIDS===null)VIDS=await run('videoList',TOKEN)}catch(e){}try{vidOpen()}catch(e){u2toast('動画を開けませんでした。もう一度お試しください')}};
 window.u2photo=photoGo;
 
 // ---- 文字で記録 ----
@@ -1454,7 +1467,7 @@ VIEWS.u2lim=function(){
  const lim=BOOT.freeLimit||3,used=!!subPlan().trialUsed;
  return '<section class="u2pad u2center u2full">'+'<div class="u2bigic">'+ic('calc',64)+'</div><h1 class="u2big1">今日の無料計算を<br>使い切りました</h1><p class="u2sub2">無料のAI計算は1日'+lim+'回です<br>次回は明日使えます</p>'+
  '<button type="button" class="u2b1 u2big" onclick="'+(used?'show(\'u2plan\')':'show(\'u2trial\')')+'">'+(used?'月280円のプランを見る':'7日間無料で試す')+'</button>'+(used?'':'<div class="u2sub2">終了後は月280円</div>')+
- '<button type="button" class="u2b2 u2big" onclick="U2.hd=today();show(\'u2hist\')">今日の記録を見る</button></section>';
+ '<button type="button" class="u2b2 u2big" onclick="U2.hm=0;U2.hd=today();show(\'u2hist\')">今日の記録を見る</button></section>';
 };
 
 // ---- お試しの案内（写真を選んだ無料の人） ----
@@ -1468,14 +1481,64 @@ VIEWS.u2trial=function(){
 };
 
 // ---- 履歴 ----
-VIEWS.u2hist=function(){
- const d=U2.hd&&U2.hd<=today()?U2.hd:today();U2.hd=d;
+VIEWS.u2hist=function(){if(U2.hm===1)return histTrend();
+ const d=U2.hd&&U2.hd<=today()?U2.hd:today();U2.hm=0;U2.hd=d;
  const ms=meals.filter(m=>m.date===d),ord={b:0,l:1,d:2,s:3};
- return '<section class="u2pad"><h1 class="u2tt">食事の履歴</h1><div class="u2dnav"><button type="button" class="u2sq" aria-label="前の日" onclick="U2.hd=\''+addDay(d,-1)+'\';show(\'u2hist\')">'+ic('back')+'</button><label class="u2dbox">'+jdw(d)+ic('cal',20)+'<input type="date" max="'+today()+'" value="'+d+'" onchange="if(this.value){U2.hd=this.value;show(\'u2hist\')}"></label><button type="button" class="u2sq" aria-label="次の日" '+(d>=today()?'disabled':'')+' onclick="U2.hd=\''+addDay(d,1)+'\';show(\'u2hist\')">'+ic('next')+'</button></div>'+
+ return '<section class="u2pad"><h1 class="u2tt">履歴</h1>'+u2hseg()+'<div class="u2dnav"><button type="button" class="u2sq" aria-label="前の日" onclick="U2.hm=0;U2.hd=\''+addDay(d,-1)+'\';show(\'u2hist\')">'+ic('back')+'</button><label class="u2dbox">'+jdw(d)+ic('cal',20)+'<input type="date" max="'+today()+'" value="'+d+'" onchange="if(this.value){U2.hm=0;U2.hd=this.value;show(\'u2hist\')}"></label><button type="button" class="u2sq" aria-label="次の日" '+(d>=today()?'disabled':'')+' onclick="U2.hm=0;U2.hd=\''+addDay(d,1)+'\';show(\'u2hist\')">'+ic('next')+'</button></div>'+
  (ms.length?ms.slice().sort((a,b)=>ord[a.type]-ord[b.type]).map(m=>'<div class="u2card u2hrow" id="h_'+m.id+'"><button type="button" class="u2row u2rowin" onclick="U2.op=U2.op===\''+m.id+'\'?null:\''+m.id+'\';show(\'u2hist\')"><span class="u2rico">'+ic('meal')+'</span><span class="u2rt"><b>'+TY[m.type]+'</b><small>'+esc(m.name)+'</small></span><span class="u2rk">'+fmt(m.k)+'<small>kcal</small></span>'+ic('next',20)+'</button>'+
   (U2.op===m.id?'<div class="u2hdet"><div class="u2pfc u2pfcs">'+[['たんぱく質',m.p],['脂質',m.f],['炭水化物',m.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt(x[1])+'<small>g</small></div></div>').join('')+'</div><div class="u2foot2"><button type="button" class="u2b2" onclick="U2.prev=\'u2hist\';mealDate=\''+m.date+'\';editId=\''+m.id+'\';show(\'add\');setTimeout(function(){var e=document.getElementById(\'en\');if(e)e.scrollIntoView({block:\'center\'})},300)">'+ic('pen',20)+'編集する</button><button type="button" class="u2b2 u2del" onclick="U2.dq=\''+m.id+'\';show(\'u2hist\')">'+ic('trash',20)+'削除する</button></div>'+
   (U2.dq===m.id?'<div class="u2conf"><b>この記録を削除しますか？</b><div class="u2foot2"><button type="button" class="u2b2" onclick="U2.dq=null;show(\'u2hist\')">戻る</button><button type="button" class="u2b1 u2red" onclick="u2del(\''+m.id+'\')">削除する</button></div></div>':'')+'</div>':'')+'</div>').join(''):'<div class="u2card u2empty">この日の記録はまだありません。</div>')+'</section>';
 };
+// ---- これ、食べていい？（新しい画面。判定は今までの仕組み okCheck を使う） ----
+VIEWS.u2ok=function(){U2.prev='u2ok';
+ return top_('これ、食べていい？',U2.okb||'u2next')+'<section class="u2pad"><div class="u2card"><p class="u2sub2">食べる前に写真を撮ると、今日の残りに収まるかを判定します。</p><label class="u2lab" for="okD">どの日の分として判定する？</label><div class="u2inwrap"><input type="date" id="okD" value="'+today()+'" max="'+today()+'"></div><p class="u2sub2">夜中0時を過ぎて食べるときは、前の日を選んでください。</p>'+
+ '<div class="u2acts"><button type="button" class="u2b1" onclick="u2okPick(true)">'+ic('cam')+'<span>写真を撮って判定する</span></button><button type="button" class="u2b2" onclick="u2okPick(false)"><span>アルバムから選ぶ</span></button></div><div id="okOut"></div></div></section>'};
+window.u2okPick=function(cap){if(!prem()){U2.want='ok';show('u2trial');return}const id=cap?'u2okc':'u2oka';let i=document.getElementById(id);if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';if(cap)i.setAttribute('capture','environment');i.id=id;i.hidden=true;document.body.appendChild(i);i.onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)okCheck(f)}}i.value='';i.click()};
+// ---- グラフの部品 ----
+function u2line(map,n,unit,lab){const from=addDay(today(),-(n-1)),pts=Object.keys(map||{}).sort().filter(d=>d>=from&&d<=today());
+ if(pts.length<2)return '<div class="u2empty">'+(pts.length?'2日分以上の記録でグラフが出ます。':'この期間の記録はありません。')+'</div>';
+ const v=pts.map(d=>+map[d]),mn=Math.floor(Math.min(...v)-.5),mx=Math.ceil(Math.max(...v)+.5),W=320,H=180,L=34,B=22,T=8;
+ const x=d=>L+(W-L-8)*((new Date(d)-new Date(from))/864e5)/(n-1),y=k=>T+(H-T-B)*(1-(k-mn)/((mx-mn)||1));
+ const grid=[0,1,2,3,4].map(i=>{const k=mn+(mx-mn)*i/4;return '<line x1="'+L+'" x2="'+(W-8)+'" y1="'+y(k)+'" y2="'+y(k)+'" stroke="#DCE7DF"/><text x="'+(L-4)+'" y="'+(y(k)+4)+'" text-anchor="end">'+r1x(k).toFixed(1)+'</text>'}).join('');
+ const P=pts.map(d=>x(d)+','+y(+map[d])).join(' ');
+ const lb=[pts[0],pts[Math.floor(pts.length/2)],pts[pts.length-1]].filter((d,i,a)=>a.indexOf(d)===i).map(d=>'<text x="'+x(d)+'" y="'+(H-4)+'" text-anchor="middle">'+md(d)+'</text>').join('');
+ return '<div class="u2lb" style="margin-top:12px">'+lab+'（'+unit+'）</div><svg viewBox="0 0 '+W+' '+H+'" class="u2chart" role="img" aria-label="'+lab+'のグラフ">'+grid+'<polyline fill="none" stroke="#096347" stroke-width="2.5" points="'+P+'"/>'+pts.map(d=>'<circle cx="'+x(d)+'" cy="'+y(+map[d])+'" r="3.5" fill="#fff" stroke="#096347" stroke-width="2"/>').join('')+lb+'</svg>'}
+function u2bars(days,val){const W=320,H=180,L=40,B=22,T=8,vs=days.map(val),mx0=Math.max(...vs,0);if(!mx0)return '<div class="u2empty">この期間の食事の記録はありません。</div>';const st0=Math.ceil(mx0/4/100)*100,mx=st0*4,bw=(W-L-8)/days.length;
+ const y=k=>T+(H-T-B)*(1-k/mx);const grid=[0,1,2,3,4].map(i=>{const k=mx*i/4;return '<line x1="'+L+'" x2="'+(W-8)+'" y1="'+y(k)+'" y2="'+y(k)+'" stroke="#DCE7DF"/><text x="'+(L-4)+'" y="'+(y(k)+4)+'" text-anchor="end">'+fmt(k)+'</text>'}).join('');
+ const bars=days.map((d,i)=>vs[i]?'<rect x="'+(L+i*bw+bw*.18)+'" y="'+y(vs[i])+'" width="'+(bw*.64)+'" height="'+(y(0)-y(vs[i]))+'" fill="#096347" rx="2"/>':'').join('');
+ const step=Math.ceil(days.length/7),lb=days.map((d,i)=>i%step===0||i===days.length-1?'<text x="'+(L+i*bw+bw/2)+'" y="'+(H-4)+'" text-anchor="middle">'+md(d)+'</text>':'').join('');
+ return '<svg viewBox="0 0 '+W+' '+H+'" class="u2chart" role="img" aria-label="摂取カロリーのグラフ">'+grid+bars+lb+'</svg>'}
+// ---- 履歴：食事一覧／食事の推移 ----
+function u2hseg(){return '<div class="u2seg">'+[[0,'食事一覧'],[1,'食事の推移']].map(r=>'<button type="button" class="'+((U2.hm||0)===r[0]?'on':'')+'" onclick="U2.hm='+r[0]+';show(\'u2hist\')">'+r[1]+'</button>').join('')+'</div>'}
+function histTrend(){U2.prev='u2hist';const n=+(U2.hp||7),days=[];for(let i=n-1;i>=0;i--)days.push(addDay(today(),-i));
+ const tot=days.map(d=>dayTot(d)),rec=tot.filter(t=>t.k>0),cnt=rec.length,av=k=>cnt?rec.reduce((a,t)=>a+t[k],0)/cnt:0;
+ let often='';try{const f=(typeof trtFit==='function')?trtFit():null;if(f&&f.L&&f.L.length)often='<h2 class="u2h2">よく食べるもの</h2><div class="u2card">'+f.L.map(o=>'<div class="u2kv"><span>'+esc(o.n)+'</span><b>'+fmt(o.k)+'<small>kcal・'+o.c+'回</small></b></div>').join('')+'</div>'}catch(e){}
+ const P=prem();
+ return '<section class="u2pad"><h1 class="u2tt">履歴</h1>'+u2hseg()+
+ '<div class="u2seg u2seg2" style="margin-top:12px">'+[['7','7日'],['14','14日'],['30','1か月']].map(r=>'<button type="button" class="'+(String(n)===r[0]?'on':'')+'" onclick="U2.hp=\''+r[0]+'\';show(\'u2hist\')">'+r[1]+'</button>').join('')+'</div>'+
+ '<div class="u2card u2two" style="margin-top:12px"><div><div class="u2lb">記録した日の平均</div><div class="u2n30">'+(cnt?fmt(av('k')):'—')+'<small>kcal</small></div></div><div><div class="u2lb">'+n+'日中'+cnt+'日を記録</div></div></div>'+
+ '<div class="u2card"><div class="u2lb">'+md(days[0])+'〜'+md(days[n-1])+'の摂取カロリー（kcal）</div>'+u2bars(days,d=>dayTot(d).k)+
+ '<div class="u2lb" style="margin-top:12px">PFCの平均（記録した日の平均）</div><div class="u2pfc">'+[['たんぱく質','p'],['脂質','f'],['炭水化物','c']].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+(cnt?fmt(av(x[1])):'—')+'<small>g</small></div></div>').join('')+'</div>'+
+ '<button type="button" class="u2link" onclick="show(\'u2gene\')"><span>遺伝子検査について見る</span>'+ic('next',20)+'</button></div>'+often+
+ '<button type="button" class="u2card u2row" onclick="'+(P?'cmtOpen()':'U2.want=\'cmt\';show(\'u2trial\')')+'"><span class="u2rico">'+ic('cmt')+'</span><span class="u2rt"><b>コメント・レポート'+(P?'':'　<em class="u2tag">プレミアム</em>')+'</b><small>週1コメント・月1レポート</small></span>'+ic('next',20)+'</button>'+
+ '<button type="button" class="u2card u2row" onclick="show(\'u2ex\')"><span class="u2rt"><b>運動・筋トレの履歴</b></span>'+ic('next',20)+'</button></section>'}
+// ---- 運動・筋トレの履歴（直近30日） ----
+VIEWS.u2ex=function(){U2.prev='u2ex';const L=(ld('eb_ex',[])||[]).filter(x=>x&&x.date>=addDay(today(),-29)).sort((a,b)=>a.date<b.date?1:-1),ds=[...new Set(L.map(x=>x.date))];
+ return top_('運動・筋トレの履歴','u2hist')+'<section class="u2pad">'+(ds.length?ds.map(d=>{const it=L.filter(x=>x.date===d),tk=it.reduce((a,x)=>a+(+x.k||0),0);return '<h2 class="u2h2">'+jdw(d)+'（合計 約'+fmt(tk)+'kcal）</h2><div class="u2card">'+it.map(x=>'<div class="u2kv"><span>'+esc(x.name)+'　'+(+x.min||0)+'分</span><b>約'+fmt(x.k)+'<small>kcal</small></b></div>').join('')+'</div>'}).join(''):'<div class="u2card u2empty">この30日の運動の記録はありません。</div>')+
+ '<p class="u2sub2">消費カロリーは目安です。1日の食べてよい量には足していません。</p><button type="button" class="u2card u2row" onclick="ibExport()"><span class="u2rt"><b>IRON BUDDYに書き出す</b><small>体重・体脂肪率・目標・食事（直近60日）を引き継げます</small></span>'+ic('next',20)+'</button></section>'};
+// ---- 今週のゴール → ダイエットのペース（体重・週の体重平均・体脂肪率・ペース） ----
+VIEWS.u2pace=function(){U2.prev='u2pace';wts=ld('eb_w',{});const B=ld('eb_bf',{})||{};
+ const wd=Object.keys(wts).sort(),lw=wd.length?+wts[wd[wd.length-1]]:null,bd=Object.keys(B).sort(),lb=bd.length?B[bd[bd.length-1]]:null;
+ const avgR=(a,b)=>{const v=wd.filter(d=>d>=a&&d<=b).map(d=>+wts[d]);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null};
+ const w=stWeek(),wa=avgR(w.a,today()),t=today(),a0=avgR(addDay(t,-6),t);let pace=null;
+ for(let k=3;k>=1&&pace==null;k--){const ak=avgR(addDay(t,-6-7*k),addDay(t,-7*k));if(a0!=null&&ak!=null)pace=(a0-ak)/k}
+ const mode=U2.pm||'w';
+ const box=(l,v,u)=>'<div class="u2card" style="margin:0"><div class="u2lb">'+l+'</div><div class="u2n30">'+v+'<small>'+u+'</small></div></div>';
+ return top_('ダイエットのペース','u2goalw')+'<section class="u2pad"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">'+
+ box('最新の体重',lw!=null?lw:'—','kg')+box('今週の体重平均',wa!=null?r1h(wa).toFixed(1):'—','kg')+box('体脂肪率',lb!=null?lb:'—','%')+box('ペース（週平均）',pace!=null?(pace>0?'+':'')+r1h(pace).toFixed(1):'—','kg')+'</div>'+
+ '<div class="u2seg u2seg2">'+[['w','体重'],['b','体脂肪率']].map(r=>'<button type="button" class="'+(mode===r[0]?'on':'')+'" onclick="U2.pm=\''+r[0]+'\';show(\'u2pace\')">'+r[1]+'</button>').join('')+'</div>'+
+ '<div class="u2card" style="margin-top:12px">'+(mode==='w'?u2line(wts,14,'kg','体重'):u2line(B,30,'%','体脂肪率'))+'</div>'+
+ '<p class="u2sub2">ペースは、直近7日の体重の平均と、それより前の週の平均を比べた1週間あたりの変化です。</p></section>'};
 window.u2del=function(id){const m=meals.find(x=>x.id===id);meals=meals.filter(x=>x.id!==id);sv(K.meals,meals);try{if(m&&String(id).startsWith('ln'))run('delMeal',TOKEN,id).catch(function(){})}catch(e){}U2.dq=null;U2.op=null;show('u2hist');u2toast('削除しました')};
 
 // ---- 体重 ----
@@ -1512,7 +1575,7 @@ VIEWS.u2plan=function(){
  const md=s=>s?(+String(s).slice(5,7))+'月'+(+String(s).slice(8,10))+'日':'';
  const st=P?(p.why==='trial'?'無料お試し中':'やせるバディプレミアム'):'無料プラン';
  const rows=P&&p.why==='trial'&&p.until?'<div class="u2kv"><span>無料期間の終了</span><b>'+md(p.until)+'</b></div><div class="u2kv"><span>初回請求日</span><b>'+md(addDay(String(p.until).slice(0,10),1))+'</b></div>':'';
- const F=[['cam','写真で記録',"u2photo()"],['fq','これ食べていい？',"show('add')"],['cal','今日の予定',"show('sug')"],['dine','外食ナビ',"show('sug')"],['ai','バディAI相談',"show('tk')"],['cmt','週1コメント',"show('trend')"],['trend','月1ふりかえり',"show('trend')"],['recipe','MYレシピ',"recOpen()"],['video','トレーニング動画',"show('sug')"]];
+ const F=[['cam','写真で記録',"u2photo()"],['fq','これ食べていい？',"U2.okb='u2plan';show('u2ok')"],['cal','今日の予定',"u2grp('plan')"],['dine','外食ナビ',"u2grp('navi')"],['ai','バディAI相談',"show('tk')"],['cmt','週1コメント',"cmtOpen()"],['trend','月1ふりかえり',"cmtOpen()"],['recipe','MYレシピ',"recOpen()"],['video','トレーニング動画',"u2vid()"]];
  return '<section class="u2pad"><h1 class="u2tt">プラン</h1><div class="u2stat">'+st+'</div>'+
  (rows||P?'<div class="u2card">'+rows+(P?'<div class="u2kv"><span>月額</span><b class="u2n30">280<small>円</small></b></div>':'')+'</div>':'')+
  (P?'<button type="button" class="u2b2 u2big" onclick="myPage()">解約手続きへ</button><p class="u2sub2">解約後も記録は残ります</p>':'<button type="button" class="u2b2 u2big u2tl" onclick="show(\'u2trial\')"><span>'+(p.trialUsed?'月280円のプランを見る':'7日間無料で試す')+'</span>'+ic('next',20)+'</button>')+
