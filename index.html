@@ -62,7 +62,14 @@ li:first-child{border-top:0}
     // アプリの準備ができたら（アプリから合図が来たら）ロゴの画面を消す
     window.addEventListener('message', function (e) { if (e.data === 'eb-ready') sp.hidden = true; });
     setTimeout(function () { sp.hidden = true; }, 20000);
-    f.src = src; f.hidden = false;
+    // 速く開く版（a.html）は、版の番号（ver.txt）を毎回確かめてから開く。
+    // GitHubの公開ページはスマホに最大10分覚えられるため、番号を付けて新しい版をすぐ読ませる。
+    var go = function (v) { f.src = (v && src.indexOf('a.html?') === 0) ? src.replace('a.html?', 'a.html?v=' + v + '&') : src; f.hidden = false; };
+    if (src.indexOf('a.html?') !== 0) { go(''); return; }
+    var done = false, to = setTimeout(function () { if (!done) { done = true; go(''); } }, 1500);
+    fetch('ver.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (v) {
+      if (done) return; done = true; clearTimeout(to); go(String(v).trim().replace(/[^0-9a-z]/gi, '').slice(0, 20));
+    }).catch(function () { if (!done) { done = true; clearTimeout(to); go(''); } });
   }
   var join = (q.get('join') || '').replace(/[^0-9a-z]/gi, '');
   if (join) { show(APP + '?join=' + join); return; }
