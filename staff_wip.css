@@ -1,0 +1,27 @@
+
+/* 12/2 トレーナー・相談・お祝い・表示サイズ（ChatGPT仕様） */
+html.ui2 .u2stfc{background:#FFFFFF;border:1px solid #DCE7DF;border-radius:16px;padding:12px;margin:12px 0}
+html.ui2 .u2stfc>.u2ct{margin:0 0 4px}
+html.ui2 .u2stfr{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:52px;margin:0;padding:8px 0;border:0;border-bottom:1px solid #DCE7DF;background:transparent;color:#17372D;font:inherit;text-align:left;border-radius:0;cursor:pointer}
+html.ui2 .u2stft{display:flex;flex-direction:column;min-width:0}
+html.ui2 .u2stft b{font-size:16px;font-weight:700}
+html.ui2 .u2stft small{font-size:13px;color:#52685E;line-height:1.5}
+html.ui2 .u2stfa{display:inline-block;font-style:normal;font-size:12px;font-weight:700;color:#096347;background:#DFF1E1;border-radius:6px;padding:0 6px;margin-right:6px}
+html.ui2 .u2stfall{width:100%;min-height:44px;margin-top:12px}
+html.ui2 .u2ask{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin:0 0 8px;padding:8px 0;border:0;background:#FFFFFF;color:#096347;font:inherit;font-size:15px;font-weight:700;text-align:left;border-radius:0;cursor:pointer}
+html.ui2 .u2rqd{font-size:16px;color:#17372D;margin:0 0 16px;line-height:1.6}
+html.ui2 .u2rql{display:block;font-size:15px;font-weight:700;color:#17372D;margin:0 0 6px}
+html.ui2 textarea.u2rqt{width:100%;box-sizing:border-box;min-height:120px;font-size:16px;border-radius:12px;padding:10px 12px}
+html.ui2 .u2cel{border-radius:16px;padding:16px}
+html.ui2 .u2cel h2{font-size:18px;font-weight:700;margin:12px 0 4px}
+html.ui2 .u2cel p{font-size:15px;margin:0 0 12px}
+html.ui2 .u2celx{width:100%;min-height:44px;background:#FFFFFF;color:#096347;border:2px solid #096347;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
+html.ui2 .u2cell{justify-content:center;font-weight:400;font-size:15px}
+html.ui2 .u2done1{width:100%;min-height:48px}
+html.ui2 .u2zo{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin:0;padding:10px 12px;border:0;border-bottom:1px solid #DCE7DF;background:#FFFFFF;color:#17372D;font:inherit;font-size:16px;text-align:left;border-radius:0;cursor:pointer}
+html.ui2 .u2zo small{font-size:14px;color:#52685E;margin-left:4px}
+html.ui2 .u2zo.on{background:#DFF1E1;font-weight:700}
+html.ui2 .u2zo:last-child{border-bottom:0}
+html.ui2 .u2zl{padding:0;overflow:hidden}
+html.ui2 .u2main+.u2gls,html.ui2 .u2main+div+.u2gls{margin-top:20px}
+html.ui2 .u2pfc2{margin:0 0 12px}
