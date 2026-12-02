@@ -2395,7 +2395,7 @@ try{const of=window.__fresh;window.__fresh=function(b){let r;try{r=of&&of.apply(
 if(!(window.google&&google.script&&google.script.url)){try{const q=new URLSearchParams(location.search);U2.go=q.get('go')||'';if(q.get('ui')==='2')localStorage.setItem('ebUI2','1');if(q.get('ui')==='1')localStorage.removeItem('ebUI2')}catch(e){}}
 // ==== 12/2 トレーナーに相談する・トレーナー用の入口・画面の表示サイズ（ChatGPT仕様・新改さん承認） ====
 const u2staff=()=>!!BOOT.staff;
-const u2exec=()=>BOOT.appUrl||'https://script.google.com/macros/s/AKfycbxjLxl6tyj0fFTrCKf3-d8ReBc0rVXJRxFEuKSR3YIDKj9j9WpFZKnoqp6VvL_buvZ-/exec';
+/* 12/2 管理画面は本番のURLで開く（サーバーが返すURLは編集用（/dev）になることがあり、スマホでは開けない） */const u2exec=()=>'https://script.google.com/macros/s/AKfycbxjLxl6tyj0fFTrCKf3-d8ReBc0rVXJRxFEuKSR3YIDKj9j9WpFZKnoqp6VvL_buvZ-/exec';
 window.u2admin=function(cid){const u=u2exec()+'?t='+encodeURIComponent(TOKEN)+'&staff=1'+(cid?'&cid='+encodeURIComponent(cid):'');evt('admin_open');try{if(typeof openExt==='function'){openExt(u);return}}catch(e){}window.open(u,'_blank')};
 // お客様：トレーナーに相談する
 VIEWS.u2rep=function(){U2.prev='u2rep';const keep=U2.rqKeep||'';return top_('トレーナーに相談する','u2hist')+'<section class="u2pad"><p class="u2rqd">食事や記録について、担当トレーナーに質問できます。</p><label class="u2rql" for="u2rq">質問を書く</label><textarea id="u2rq" class="u2rqt" maxlength="1000" placeholder="外食が続く日は、何を意識するといいですか？">'+esc(keep)+'</textarea><p id="u2rqm" class="u2sub2" role="status" aria-live="polite"></p><button type="button" class="u2b1 u2big" id="u2rqs">質問を送る</button></section>'};
