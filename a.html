@@ -1820,7 +1820,7 @@ window.u2okPick=function(cap){if(!prem()){U2.want='ok';show('u2trial');return}co
 // ---- 履歴の下の入口（食事の推移・運動・コメント・トレーナーに報告） ----
 const member=()=>{try{return !!subPlan().member}catch(e){return false}};
 function u2histMore(){const P=prem(),row=(n,s,f)=>'<button type="button" class="u2link" onclick="'+f+'"><span>'+n+(s?'<small class="u2lsub">'+s+'</small>':'')+'</span>'+ic('next',20)+'</button>';
- return '<div class="u2card">'+row('食事の推移','カロリー・PFC・平均',"show('u2trend')")+'</div><div class="u2card">'+row('運動・筋トレの履歴','',"show('u2ex')")+row('コメント・レポート'+(P?'':'　<em class="u2tag">プレミアム</em>'),'週1コメント・月1レポート',P?'cmtOpen()':"U2.want='cmt';show('u2trial')")+(member()?row('トレーナーに報告','',"show('u2rep')"):'')+'</div>'}
+ return '<div class="u2card">'+row('食事の推移','カロリー・PFC・平均',"show('u2trend')")+'</div><div class="u2card">'+row('運動・筋トレの履歴','',"show('u2ex')")+row('コメント・レポート'+(P?'':'　<em class="u2tag">プレミアム</em>'),'週1コメント・月1レポート',P?'cmtOpen()':"U2.want='cmt';show('u2trial')")+(member()?row('トレーナーに相談する','',"show('u2rep')"):'')+'</div>'}
 VIEWS.u2trend=function(){return histTrend()};
 // トレーナーに報告（連携済みの人。文面は今までの仕組みで作る）
 VIEWS.u2rep=function(){U2.prev='u2rep';return top_('トレーナーに報告','u2hist')+'<section class="u2pad">'+(typeof shareHtml==='function'?shareHtml():'')+'</section>'};
@@ -2301,7 +2301,7 @@ setInterval(function(){if(!isUi2())return;['tk','sug','add','goal','trend','u2v'
  if(o.id==='recv')o.classList.add('u2recv');if(o.id==='myv')o.classList.add('u2myv')})
  {const tk=document.getElementById('tk');if(tk&&!tk.hidden){const w=document.createTreeWalker(tk,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.nodeValue.indexOf('Every Buddyのトレーナーの考え方')>=0)n.nodeValue='バディAIが、記録した食事・体重を見ながら、食事や記録のお悩みにお答えします。'}}}
  // バディAI：トレーナーに報告（連携済みの人だけ）
- const tf=document.querySelector('#tk .tk-form');if(tf&&!document.getElementById('u2tkrep')&&member()){tf.insertAdjacentHTML('beforebegin','<button type="button" id="u2tkrep" class="u2tkrep" onclick="show(\'u2rep\')">トレーナーに報告</button>')}
+ const tf=document.querySelector('#tk .tk-form');if(tf&&!document.getElementById('u2tkrep')&&member()){tf.insertAdjacentHTML('beforebegin','<button type="button" id="u2tkrep" class="u2tkrep" onclick="show(\'u2rep\')">トレーナーに相談する</button>')}
 },400);
 
 // ---- 起動（テスト用：?ui=2 で新しい画面。まだ本番の全員には出さない） ----
@@ -2365,6 +2365,22 @@ function on(){try{if(localStorage.getItem('ebUI2')==='1')return true}catch(e){}r
 try{const of=window.__fresh;window.__fresh=function(b){let r;try{r=of&&of.apply(this,arguments)}catch(x){}try{if(b&&b.ui2){try{localStorage.setItem('ebUI2','1')}catch(x){}}if(on())start()}catch(x){}return r}}catch(e){}
 // 12/1 速く開く版（GitHub Pagesのa.html）には google.script.url がないので、URLは自分で読む
 if(!(window.google&&google.script&&google.script.url)){try{const q=new URLSearchParams(location.search);U2.go=q.get('go')||'';if(q.get('ui')==='2')localStorage.setItem('ebUI2','1');if(q.get('ui')==='1')localStorage.removeItem('ebUI2')}catch(e){}}
+// ==== 12/2 トレーナーに相談する（報告のかわり）・トレーナー用の入口（管理画面・今日声をかける人） ====
+const u2staff=()=>!!BOOT.staff;
+const u2exec=()=>BOOT.appUrl||'https://script.google.com/macros/s/AKfycbxjLxl6tyj0fFTrCKf3-d8ReBc0rVXJRxFEuKSR3YIDKj9j9WpFZKnoqp6VvL_buvZ-/exec';
+window.u2admin=function(){const u=u2exec()+'?t='+encodeURIComponent(TOKEN)+'&staff=1';evt('admin_open');try{if(typeof openExt==='function'){openExt(u);return}}catch(e){}window.open(u,'_blank')};
+VIEWS.u2rep=function(){U2.prev='u2rep';return top_('トレーナーに相談する','u2hist')+'<section class="u2pad"><div class="u2card"><p class="u2sub2" style="margin:0 0 8px">聞きたいことを短く書いて送ってください。トレーナーに届きます。食事や体重の記録は、送らなくてもトレーナーが見ています。</p><textarea id="u2rq" rows="5" maxlength="1000" style="width:100%;box-sizing:border-box" aria-label="トレーナーに聞きたいこと"></textarea><p id="u2rqm" class="u2sub2" role="status" aria-live="polite"></p><button type="button" class="u2b1 u2big" id="u2rqs">送る</button></div></section>'};
+BIND.u2rep=function(){const b=document.getElementById('u2rqs');if(!b)return;b.onclick=async function(){const q=document.getElementById('u2rq'),m=document.getElementById('u2rqm'),t=q.value.trim();if(!t){m.textContent='聞きたいことを書いてください。';return}b.disabled=true;m.textContent='送っています…';try{await run('sendReport',TOKEN,'【トレーナーに相談】\n'+t);evt('ask_send');q.value='';m.textContent='送りました。トレーナーから返事が届きます。'}catch(e){m.textContent=errMsg(e)}b.disabled=false}};
+// 設定（歯車）：トレーナーだけ「管理画面」を出す
+try{const _set=VIEWS.u2set;VIEWS.u2set=function(){let h=_set.apply(this,arguments);if(u2staff())h=h.replace('<div class="u2card">','<div class="u2card"><button type="button" class="u2link" onclick="u2admin()"><span>管理画面（トレーナー用）</span>'+ic('next',20)+'</button>');return h}}catch(e){}
+// ホーム：トレーナーだけ「今日声をかける人」
+function u2stfDraw(r){const el=document.getElementById('u2stf');if(!el)return;if(!r||!r.list){el.innerHTML='';return}
+ const rows=r.list.length?r.list.map(x=>'<button type="button" class="u2lr2" onclick="u2admin()"><span class="u2lrt">'+esc(x.n)+'さん<small class="u2lsub">'+esc(x.w)+'</small></span>'+ic('next',20)+'</button>').join(''):'<p class="u2sub2" style="margin:0">今日は声をかける人はいません。</p>';
+ el.innerHTML='<div class="u2card"><h2 class="u2ct">今日声をかける人</h2>'+rows+(r.more?'<p class="u2sub2">ほか'+r.more+'人</p>':'')+'<button type="button" class="u2more" onclick="u2admin()">管理画面を開く'+ic('next',18)+'</button></div>'}
+window.u2stfLoad=function(){if(!u2staff())return;const el=document.getElementById('u2stf');if(!el)return;if(U2.stf&&Date.now()-U2.stf.t<3e5){u2stfDraw(U2.stf.r);return}
+ try{run('staffToday',TOKEN).then(r=>{U2.stf={t:Date.now(),r:r};u2stfDraw(r)}).catch(()=>{})}catch(e){}};
+try{const _vh=VIEWS.u2home;VIEWS.u2home=function(){let h=_vh.apply(this,arguments);if(u2staff()){const k=h.indexOf('<div class="u2card u2list2">');h=k>0?h.slice(0,k)+'<div id="u2stf"></div>'+h.slice(k):h.replace(/<\/section>$/,'<div id="u2stf"></div></section>')}return h};
+ const _bh=BIND.u2home;BIND.u2home=function(){const r=_bh?_bh.apply(this,arguments):undefined;try{u2stfLoad()}catch(e){}return r}}catch(e){}
 // 12/1 LINEの中などで場所の取得が返ってこない場合にそなえ、すぐにも判断する
 try{if(on())start()}catch(e){}
 try{google.script.url.getLocation(function(l){const p=(l&&l.parameter)||{};U2.go=p.go||'';if(p.ui==='2')try{localStorage.setItem('ebUI2','1')}catch(e){}if(p.ui==='1')try{localStorage.removeItem('ebUI2')}catch(e){}if(on())start()})}catch(e){if(on())start()}
