@@ -123,7 +123,10 @@ function celBox(st,inDone){const pl=(typeof myPlan==='function')?myPlan():null,c
  else if(st.up&&st.up===w.a&&st.upc!==w.a){t='一歩レベルアップ';s='今週の一歩：'+stLine(st,w).replace('今日の一歩：','');U2.cel='u'}
  if(!t)return '';
  /* 12/2 お祝いは1回見せたら見たことにする（次に開いたときは出さない） */try{const s2=stGet();if(U2.cel==='w')s2.wcel=w.a;else if(U2.cel==='s')s2.cel=w.a;else if(U2.cel==='u')s2.upc=w.a;stPut(s2)}catch(e){}
- return '<div class="u2card u2center u2cel"><div class="u2ok">'+ic('check',32)+'</div><h2>'+t+'</h2><p>'+s+'</p>'+(inDone?'':'<button type="button" class="u2celx" onclick="u2celOk()">閉じる</button>')+'<button type="button" class="u2link u2cell" onclick="u2celOk();show(\'u2ref\')"><span>友だちに紹介する</span></button></div>'}
+ /* 12/2 ホームでは画面に重ねて約3秒だけ出す（並びに高さを足さない）。保存完了画面では結果の下に添える */
+ if(!inDone){const T=t,Sb=s;setTimeout(function(){try{u2celToast(T,Sb)}catch(e){}},300);return ''}
+ return '<div class="u2card u2center u2cel"><div class="u2ok">'+ic('check',32)+'</div><h2>'+t+'</h2><p>'+s+'</p></div>'}
+window.u2celToast=function(t,s){const o0=document.getElementById('u2celt');if(o0)o0.remove();const o=document.createElement('div');o.id='u2celt';o.className='u2celt';o.setAttribute('role','status');o.setAttribute('aria-live','polite');o.innerHTML='<span class="u2celti">'+ic('check',22)+'</span><span class="u2celtt"><b>'+esc(t)+'</b><small>'+esc(s)+'</small></span>';document.body.appendChild(o);requestAnimationFrame(function(){requestAnimationFrame(function(){o.classList.add('on')})});setTimeout(function(){o.classList.remove('on');setTimeout(function(){o.remove()},400)},3300)};
 window.u2celOk=function(){const st=stGet(),w=stWeek();if(U2.cel==='w')st.wcel=w.a;else if(U2.cel==='s')st.cel=w.a;else if(U2.cel==='u')st.upc=w.a;stPut(st);U2.cel=null;show('home')};
 VIEWS.u2home=function(){
  U2.prev='home';
@@ -698,7 +701,7 @@ VIEWS.u2home=function(){
  let bf='';try{const B=ld('eb_bf',{})||{},bd=Object.keys(B).sort().pop();if(bd)bf='<button type="button" class="u2card u2bf" onclick="show(\'u2fat\')"><span><b class="u2ct">前回の体脂肪率</b><small>'+jd(bd)+'</small></span><span class="u2n30">'+B[bd]+'<small>%</small></span></button>'}catch(e){}
  let msg='';try{if((BOOT.msgs||[]).length)msg='<div class="u2card u2list2">'+lrow('cmt','トレーナーから新着メッセージ','cmtOpen()')+'</div>'}catch(e){}
  const foot='<div class="u2card u2list2">'+lrow('dna','遺伝子検査',"show('u2gene')")+lrow('users','友だちに紹介する',"show('u2ref')")+lrow('help','ヘルプ・サポート',"show('u2help')")+'</div><p class="u2sub2 u2center">カロリーは推定値です</p>';
- setTimeout(function(){try{const bt=document.querySelector('#u2v .u2main')||document.querySelector('.u2main'),gl=document.getElementById('u2gls');if(!bt||!gl)return;const mn=bt.closest('main'),nv=document.getElementById('u2nav');let lim=window.visualViewport?visualViewport.height:innerHeight;if(mn)lim=Math.min(lim,mn.getBoundingClientRect().bottom);else if(nv)lim-=nv.getBoundingClientRect().height;if(bt.getBoundingClientRect().bottom>lim){gl.parentNode.insertBefore(bt,gl);if(bt.getBoundingClientRect().bottom>lim){const cd=document.querySelector('.u2sum2'),pr=cd&&cd.querySelector('.u2pr');if(cd&&pr){const box=document.createElement('div');box.className='u2card u2pfc2';[pr,cd.querySelector('.u2det'),cd.querySelector('.u2dbtn')].forEach(x=>{if(x)box.appendChild(x)});bt.parentNode.insertBefore(box,bt.nextSibling);cd.insertAdjacentElement('afterend',bt)}}}}catch(e){}},0);
+ setTimeout(function(){try{const bt=document.querySelector('#u2v .u2main')||document.querySelector('.u2main'),gl=document.getElementById('u2gls');if(!bt||!gl)return;const mn=bt.closest('main'),nv=document.getElementById('u2nav');let lim=window.visualViewport?visualViewport.height:innerHeight;if(mn)lim=Math.min(lim,mn.getBoundingClientRect().bottom);else if(nv)lim-=nv.getBoundingClientRect().height;if(bt.getBoundingClientRect().bottom>lim){gl.parentNode.insertBefore(bt,gl);if(bt.getBoundingClientRect().bottom>lim){const cd=document.querySelector('.u2sum2'),pr=cd&&cd.querySelector('.u2pr');if(cd&&pr){const box=document.createElement('div');box.className='u2card u2pfc2';[pr,cd.querySelector('.u2det'),cd.querySelector('.u2dbtn')].forEach(x=>{if(x)box.appendChild(x)});bt.parentNode.insertBefore(box,bt.nextSibling);cd.insertAdjacentElement('afterend',bt);cd.classList.add('u2split')}}}}catch(e){}},0);
  return '<section class="u2pad">'+celBox(st)+card+gls+fin+prm+list+meal+shk+bf+msg+foot+'</section>';
 };
 
@@ -872,7 +875,7 @@ try{const of=window.__fresh;window.__fresh=function(b){let r;try{r=of&&of.apply(
 if(!(window.google&&google.script&&google.script.url)){try{const q=new URLSearchParams(location.search);U2.go=q.get('go')||'';if(q.get('ui')==='2')localStorage.setItem('ebUI2','1');if(q.get('ui')==='1')localStorage.removeItem('ebUI2')}catch(e){}}
 // ==== 12/2 トレーナーに相談する・トレーナー用の入口・画面の表示サイズ（ChatGPT仕様・新改さん承認） ====
 const u2staff=()=>!!BOOT.staff;
-const u2exec=()=>BOOT.appUrl||'https://script.google.com/macros/s/AKfycbxjLxl6tyj0fFTrCKf3-d8ReBc0rVXJRxFEuKSR3YIDKj9j9WpFZKnoqp6VvL_buvZ-/exec';
+/* 12/2 管理画面は本番のURLで開く（サーバーが返すURLは編集用（/dev）になることがあり、スマホでは開けない） */const u2exec=()=>'https://script.google.com/macros/s/AKfycbxjLxl6tyj0fFTrCKf3-d8ReBc0rVXJRxFEuKSR3YIDKj9j9WpFZKnoqp6VvL_buvZ-/exec';
 window.u2admin=function(cid){const u=u2exec()+'?t='+encodeURIComponent(TOKEN)+'&staff=1'+(cid?'&cid='+encodeURIComponent(cid):'');evt('admin_open');try{if(typeof openExt==='function'){openExt(u);return}}catch(e){}window.open(u,'_blank')};
 // お客様：トレーナーに相談する
 VIEWS.u2rep=function(){U2.prev='u2rep';const keep=U2.rqKeep||'';return top_('トレーナーに相談する','u2hist')+'<section class="u2pad"><p class="u2rqd">食事や記録について、担当トレーナーに質問できます。</p><label class="u2rql" for="u2rq">質問を書く</label><textarea id="u2rq" class="u2rqt" maxlength="1000" placeholder="外食が続く日は、何を意識するといいですか？">'+esc(keep)+'</textarea><p id="u2rqm" class="u2sub2" role="status" aria-live="polite"></p><button type="button" class="u2b1 u2big" id="u2rqs">質問を送る</button></section>'};
@@ -897,6 +900,8 @@ try{const _vh=VIEWS.u2home;VIEWS.u2home=function(){let h=_vh.apply(this,argument
   try{if(member())h=h.replace('<h2 class="u2ct">今日の記録</h2>','<h2 class="u2ct">今日の記録</h2><button type="button" class="u2ask" onclick="show(\'u2rep\')">トレーナーに相談する'+ic('next',18)+'</button>')}catch(e){}
   return h};
  const _bh=BIND.u2home;BIND.u2home=function(){const r=_bh?_bh.apply(this,arguments):undefined;try{u2stfLoad()}catch(e){}return r}}catch(e){}
+// 12/2 「友だちに紹介する」は今週のゴールの詳細画面に置く（ChatGPT仕様）
+try{const _gw=VIEWS.u2goalw;VIEWS.u2goalw=function(){let h=_gw.apply(this,arguments);const k=h.lastIndexOf('</section>');const add='<div class="u2card u2list2"><button type="button" class="u2lr2" onclick="show(\'u2ref\')"><span class="u2lrt">友だちに紹介する</span>'+ic('next',20)+'</button></div>';return k>0?h.slice(0,k)+add+h.slice(k):h+add}}catch(e){}
 // 12/1 LINEの中などで場所の取得が返ってこない場合にそなえ、すぐにも判断する
 try{if(on())start()}catch(e){}
 try{google.script.url.getLocation(function(l){const p=(l&&l.parameter)||{};U2.go=p.go||'';if(p.ui==='2')try{localStorage.setItem('ebUI2','1')}catch(e){}if(p.ui==='1')try{localStorage.removeItem('ebUI2')}catch(e){}if(on())start()})}catch(e){if(on())start()}
