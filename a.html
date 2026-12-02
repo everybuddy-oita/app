@@ -1617,6 +1617,7 @@ function celBox(st){const pl=(typeof myPlan==='function')?myPlan():null,c=pl&&pl
  else if(n>=5&&st.cel!==w.a){t='今週の一歩 '+n+'日';s=(st.lv<3&&!(st.lv===2&&!(goal&&goal.k)))?'来週は、次の一歩へ':'この調子で続けましょう';U2.cel='s'}
  else if(st.up&&st.up===w.a&&st.upc!==w.a){t='一歩レベルアップ';s='今週の一歩：'+stLine(st,w).replace('今日の一歩：','');U2.cel='u'}
  if(!t)return '';
+ /* 12/2 お祝いは1回見せたら見たことにする（次に開いたときは出さない） */try{const s2=stGet();if(U2.cel==='w')s2.wcel=w.a;else if(U2.cel==='s')s2.cel=w.a;else if(U2.cel==='u')s2.upc=w.a;stPut(s2)}catch(e){}
  return '<div class="u2card u2center"><div class="u2ok">'+ic('check',32)+'</div><h2 class="u2big1">'+t+'</h2><p class="u2sub2">'+s+'</p><button type="button" class="u2b1 u2big" onclick="u2celOk()">ホームに戻る</button><button type="button" class="u2link" onclick="u2celOk();show(\'u2ref\')"><span>友だちに紹介する</span>'+ic('next',20)+'</button></div>'}
 window.u2celOk=function(){const st=stGet(),w=stWeek();if(U2.cel==='w')st.wcel=w.a;else if(U2.cel==='s')st.cel=w.a;else if(U2.cel==='u')st.upc=w.a;stPut(st);U2.cel=null;show('home')};
 VIEWS.u2home=function(){
