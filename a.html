@@ -2262,10 +2262,13 @@ function on(){try{if(localStorage.getItem('ebUI2')==='1')return true}catch(e){}r
  try{if(done&&!same(MEM.eb_meals,BASE.eb_meals)){MEM.eb_meals=arr3(null,MEM.eb_meals,BASE.eb_meals);reload()}}catch(e){}
  window.__fresh=function(b){try{
   Object.keys(b).forEach(k=>{if(!(k in SK)&&k!=='home'&&k!=='liff')BOOT[k]=b[k]});
+  // 開いた直後の週1回の目標カロリーの計算（autoGoal）が古いデータで動いていたら、その結果は捨てて、新しいデータでやり直す
+  let agRe=false;try{const lp=MEM.eb_prof,bp=BASE.eb_prof;if(lp&&bp&&lp.agw!==bp.agw){lp.agw=bp.agw;if(!same(MEM.eb_goal,BASE.eb_goal))MEM.eb_goal=cp(BASE.eb_goal);agRe=true}}catch(e){}
   const send=[];let ch=false;
   Object.keys(SK).forEach(bk=>{const k=SK[bk];let s=b[bk];if(s==null)s=(bk==='meals'||bk==='ex')?[]:(bk==='weights'||bk==='bf')?{}:s;
    const l=MEM[k],r=same(l,BASE[k])?cp(s):mrg(k,BASE[k],l,s);if(!same(r,l)){MEM[k]=r;ch=true}if(!same(r,s))send.push(k);BOOT[bk]=cp(s)});
-  if(ch)reload();done=true;
+  if(ch||agRe)reload();done=true;
+  if(agRe){try{autoGoal()}catch(e){}ch=true}
   new Set([...send,...Object.keys(Q)]).forEach(k=>{if(MEM[k]!==undefined)op(k,cp(MEM[k]))});
   if(ch&&document.documentElement.classList.contains('ui2')&&['u2home','u2hist','u2rec','u2wt','u2trend','u2plan'].indexOf(U2.v)>=0){const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))show(U2.v)}
  }catch(e){done=true}};
