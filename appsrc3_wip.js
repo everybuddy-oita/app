@@ -123,7 +123,10 @@ function celBox(st,inDone){const pl=(typeof myPlan==='function')?myPlan():null,c
  else if(st.up&&st.up===w.a&&st.upc!==w.a){t='一歩レベルアップ';s='今週の一歩：'+stLine(st,w).replace('今日の一歩：','');U2.cel='u'}
  if(!t)return '';
  /* 12/2 お祝いは1回見せたら見たことにする（次に開いたときは出さない） */try{const s2=stGet();if(U2.cel==='w')s2.wcel=w.a;else if(U2.cel==='s')s2.cel=w.a;else if(U2.cel==='u')s2.upc=w.a;stPut(s2)}catch(e){}
- return '<div class="u2card u2center u2cel"><div class="u2ok">'+ic('check',32)+'</div><h2>'+t+'</h2><p>'+s+'</p>'+(inDone?'':'<button type="button" class="u2celx" onclick="u2celOk()">閉じる</button>')+'<button type="button" class="u2link u2cell" onclick="u2celOk();show(\'u2ref\')"><span>友だちに紹介する</span></button></div>'}
+ /* 12/2 ホームでは画面に重ねて約3秒だけ出す（並びに高さを足さない）。保存完了画面では結果の下に添える */
+ if(!inDone){const T=t,Sb=s;setTimeout(function(){try{u2celToast(T,Sb)}catch(e){}},300);return ''}
+ return '<div class="u2card u2center u2cel"><div class="u2ok">'+ic('check',32)+'</div><h2>'+t+'</h2><p>'+s+'</p></div>'}
+window.u2celToast=function(t,s){const o0=document.getElementById('u2celt');if(o0)o0.remove();const o=document.createElement('div');o.id='u2celt';o.className='u2celt';o.setAttribute('role','status');o.setAttribute('aria-live','polite');o.innerHTML='<span class="u2celti">'+ic('check',22)+'</span><span class="u2celtt"><b>'+esc(t)+'</b><small>'+esc(s)+'</small></span>';document.body.appendChild(o);requestAnimationFrame(function(){requestAnimationFrame(function(){o.classList.add('on')})});setTimeout(function(){o.classList.remove('on');setTimeout(function(){o.remove()},400)},3300)};
 window.u2celOk=function(){const st=stGet(),w=stWeek();if(U2.cel==='w')st.wcel=w.a;else if(U2.cel==='s')st.cel=w.a;else if(U2.cel==='u')st.upc=w.a;stPut(st);U2.cel=null;show('home')};
 VIEWS.u2home=function(){
  U2.prev='home';
@@ -604,17 +607,17 @@ BIND.u2medit=function(){let t=(meals.find(x=>String(x.id)===String(U2.eid))||{})
 
 // ---- 写真で記録：撮った／選んだ写真を読み取り → 食事内容の確認 → 保存 ----
 VIEWS.u2phres=function(){U2.prev='u2phres';const R=U2.ph||{};
- if(R.busy)return top_('写真から計算','home')+'<section class="u2pad">'+(R.url?'<img class="u2phimg" src="'+R.url+'" alt="">':'')+'<div class="u2card u2wait"><span class="u2spin"></span><div><b>AIが写真を読み取り中です</b><p class="u2sub2" style="margin:4px 0 0">10〜20秒ほどお待ちください。画面はこのままで大丈夫です。</p></div></div></section>';
- if(R.err)return top_('写真を読み取れませんでした','home')+'<section class="u2pad">'+(R.url?'<img class="u2phimg" src="'+R.url+'" alt="">':'')+'<div class="u2card"><p class="u2sub2" style="margin:0">'+esc(R.err)+'</p></div><div class="u2foot"><button type="button" class="u2b1 u2big" onclick="u2photo()">もう一度撮る</button><button type="button" class="u2b2 u2big" onclick="u2album()">アルバムから選ぶ</button><button type="button" class="u2b2 u2big" onclick="show(\'u2txt\')">文字で記録する</button></div></section>';
+ if(R.busy)return top_('写真から計算','home')+'<section class="u2pad">'+u2phImgs(R)+'<div class="u2card u2wait"><span class="u2spin"></span><div><b>AIが写真を読み取り中です</b><p class="u2sub2" style="margin:4px 0 0">10〜20秒ほどお待ちください。画面はこのままで大丈夫です。</p></div></div></section>';
+ if(R.err)return top_('写真を読み取れませんでした','home')+'<section class="u2pad">'+u2phImgs(R)+'<div class="u2card"><p class="u2sub2" style="margin:0">'+esc(R.err)+'</p></div><div class="u2foot">'+(R.retry?'<button type="button" class="u2b1 u2big" onclick="u2phRetry()">もう一度読み取る</button>':'')+'<button type="button" class="'+(R.retry?'u2b2':'u2b1')+' u2big" onclick="u2photo()">もう一度撮る</button><button type="button" class="u2b2 u2big" onclick="u2album()">アルバムから選ぶ</button><button type="button" class="u2b2 u2big" onclick="show(\'u2txt\')">文字で記録する</button></div></section>';
  const it=(R.items||[]).map(x=>{x.k=+x.k;x.p=+x.p||0;x.f=+x.f||0;x.c=+x.c||0;if(!(+x.q0>0))x.q0=x.g>0?+x.g:1;if(!(+x.q>=0)||x.q===''||x.q==null)x.q=x.q0;return x}),bad=it.some(x=>!Number.isFinite(x.k)||x.k<=0),s=it.reduce((a,x)=>{const r=x.q/x.q0;return {k:a.k+x.k*r,p:a.p+x.p*r,f:a.f+x.f*r,c:a.c+x.c*r}},{k:0,p:0,f:0,c:0});
  if(!R.d||R.d>today())R.d=today();if(!R.t)R.t=curType();
- return top_('食事内容の確認','home')+'<section class="u2pad u2form">'+(R.url?'<img class="u2phimg" src="'+R.url+'" alt="">':'')+
- '<div class="u2card u2list u2plist">'+it.map((x,i)=>'<div class="u2it"><b>'+esc(x.name)+'</b>'+(()=>{const d=[x.src==='ラベル'?'ラベルから取得':(x.src||''),x.unit||''].filter(Boolean).join(' · ');return d?'<small>'+esc(d)+'</small>':''})()+'<span class="u2qrow"><span class="u2qlb">食べた量</span><span class="u2unit u2q"><input data-ph="'+i+'" inputmode="decimal" value="'+x.q+'" aria-label="'+esc(x.name)+'の食べた量"><span>'+(x.g>0?'g':'人前')+'</span></span></span><span class="u2rk" id="u2pk'+i+'">'+(Number.isFinite(x.k)?fmt(x.k*x.q/x.q0)+'<small>kcal</small>':'—')+'</span></div>').join('')+'</div>'+
+ return top_('食事内容の確認','home')+'<section class="u2pad u2form">'+u2phImgs(R)+
+ '<div class="u2card u2list u2plist">'+it.map((x,i)=>'<div class="u2it"><b>'+esc(x.name)+'</b>'+(()=>{const d=[(x.ph&&x.ph.length?'写真'+x.ph.join('・'):''),x.src==='ラベル'?'ラベルから取得':(x.src||(R.urls?'推定':'')),x.unit||''].filter(Boolean).join(' · ');return d?'<small>'+esc(d)+'</small>':''})()+'<span class="u2qrow"><span class="u2qlb">食べた量</span><span class="u2unit u2q"><input data-ph="'+i+'" inputmode="decimal" value="'+x.q+'" aria-label="'+esc(x.name)+'の食べた量"><span>'+(x.g>0?'g':'人前')+'</span></span></span><span class="u2rk" id="u2pk'+i+'">'+(Number.isFinite(x.k)?fmt(x.k*x.q/x.q0)+'<small>kcal</small>':'—')+'</span></div>').join('')+'</div>'+
  (bad?'<div class="u2card u2warnc"><b>量やカロリーを読み取れなかった料理があります</b><p class="u2sub2">量を確認して直すか、文字で記録してください。0kcalのまま保存はできません。</p></div>':'')+'<p class="u2sub2">量が違うときは数字を直すと計算し直します。'+(R.note?esc(R.note):'')+'</p>'+
  '<div class="u2card u2tot"><em class="u2est">推定値</em><div class="u2totk"><span class="u2lb">合計</span><span class="u2n44" id="u2pt">'+(bad?'未確定':fmt(s.k)+'<small>kcal</small>')+'</span></div><div class="u2pfc" id="u2ppfc">'+[['たんぱく質',s.p],['脂質',s.f],['炭水化物',s.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+(bad?'—':fmt1(x[1])+'<small>g</small>')+'</div></div>').join('')+'</div></div>'+
  fld('u2pd','日付',R.d,{type:'date',max:today()})+'<div class="u2lab">食事の種類</div><div class="u2seg" role="radiogroup">'+Object.keys(TY).map(k=>'<button type="button" role="radio" aria-checked="'+(k===R.t)+'" data-t="'+k+'" class="'+(k===R.t?'on':'')+'">'+TY[k]+'</button>').join('')+'</div>'+
  fld('u2pn','料理名',R.name||it.map(x=>x.name).join('、').slice(0,80),{im:'text'})+
- '<div id="u2msg" class="u2err" role="alert"></div>'+(bad?'<div class="u2foot u2fst"><button type="button" class="u2b1 u2big" style="width:100%" onclick="U2.txt={d:null,t:null,n:\''+esc(it.map(x=>x.name).join('、')).replace(/'/g,'')+'\'};show(\'u2txt\')">文字で記録する</button><button type="button" class="u2b2 u2big" style="width:100%" onclick="u2photo()">撮り直す</button><button type="button" id="u2psv" class="u2b2 u2big" style="width:100%" disabled aria-disabled="true">この内容で保存（量を確認してください）</button></div>':'<div class="u2foot u2fst u2fcol"><button type="button" id="u2psv" class="u2b1 u2big">この内容で保存</button><button type="button" class="u2b2 u2big" onclick="u2photo()">撮り直す</button></div>')+'</section>'};
+ '<div id="u2msg" class="u2err" role="alert"></div>'+(bad?'<div class="u2foot u2fst"><button type="button" class="u2b1 u2big" style="width:100%" onclick="U2.txt={d:null,t:null,n:\''+esc(it.map(x=>x.name).join('、')).replace(/'/g,'')+'\'};show(\'u2txt\')">文字で記録する</button><button type="button" class="u2b2 u2big" style="width:100%" onclick="u2photo()">撮り直す</button><button type="button" id="u2psv" class="u2b2 u2big" style="width:100%" disabled aria-disabled="true">この内容で保存（量を確認してください）</button></div>':'<div class="u2foot u2fst u2fcol"><button type="button" id="u2psv" class="u2b1 u2big">この内容で保存</button><button type="button" class="u2b2 u2big" onclick="'+(R.urls?'u2album()':'u2photo()')+'">'+(R.urls?'写真を選び直す':'撮り直す')+'</button></div>')+'</section>'};
 BIND.u2phres=function(){const R=U2.ph||{};if(R.busy||R.err||!R.items)return;
  const sum=()=>R.items.reduce((a,x)=>{const r=x.q/x.q0;return {k:a.k+x.k*r,p:a.p+x.p*r,f:a.f+x.f*r,c:a.c+x.c*r}},{k:0,p:0,f:0,c:0});
  document.querySelectorAll('[data-ph]').forEach(el=>el.oninput=()=>{const x=R.items[+el.dataset.ph],v=u2num(el.value);x.q=v>0?v:0;if(!Number.isFinite(x.k)||x.k<=0){$i('u2pk'+el.dataset.ph).textContent=Number.isFinite(x.k)?'0':'—';const p=$i('u2pt');if(p)p.textContent='未確定';return}$i('u2pk'+el.dataset.ph).innerHTML=fmt(x.k*x.q/x.q0)+'<small>kcal</small>';const s=sum();$i('u2pt').innerHTML=fmt(s.k)+'<small>kcal</small>';$i('u2ppfc').innerHTML=[['たんぱく質',s.p],['脂質',s.f],['炭水化物',s.c]].map(x=>'<div><div class="u2lb">'+x[0]+'</div><div class="u2n22">'+fmt1(x[1])+'<small>g</small></div></div>').join('')});
@@ -698,7 +701,7 @@ VIEWS.u2home=function(){
  let bf='';try{const B=ld('eb_bf',{})||{},bd=Object.keys(B).sort().pop();if(bd)bf='<button type="button" class="u2card u2bf" onclick="show(\'u2fat\')"><span><b class="u2ct">前回の体脂肪率</b><small>'+jd(bd)+'</small></span><span class="u2n30">'+B[bd]+'<small>%</small></span></button>'}catch(e){}
  let msg='';try{if((BOOT.msgs||[]).length)msg='<div class="u2card u2list2">'+lrow('cmt','トレーナーから新着メッセージ','cmtOpen()')+'</div>'}catch(e){}
  const foot='<div class="u2card u2list2">'+lrow('dna','遺伝子検査',"show('u2gene')")+lrow('users','友だちに紹介する',"show('u2ref')")+lrow('help','ヘルプ・サポート',"show('u2help')")+'</div><p class="u2sub2 u2center">カロリーは推定値です</p>';
- setTimeout(function(){try{const bt=document.querySelector('#u2v .u2main')||document.querySelector('.u2main'),gl=document.getElementById('u2gls');if(!bt||!gl)return;const mn=bt.closest('main'),nv=document.getElementById('u2nav');let lim=window.visualViewport?visualViewport.height:innerHeight;if(mn)lim=Math.min(lim,mn.getBoundingClientRect().bottom);else if(nv)lim-=nv.getBoundingClientRect().height;if(bt.getBoundingClientRect().bottom>lim){gl.parentNode.insertBefore(bt,gl);if(bt.getBoundingClientRect().bottom>lim){const cd=document.querySelector('.u2sum2'),pr=cd&&cd.querySelector('.u2pr');if(cd&&pr){const box=document.createElement('div');box.className='u2card u2pfc2';[pr,cd.querySelector('.u2det'),cd.querySelector('.u2dbtn')].forEach(x=>{if(x)box.appendChild(x)});bt.parentNode.insertBefore(box,bt.nextSibling);cd.insertAdjacentElement('afterend',bt)}}}}catch(e){}},0);
+ setTimeout(function(){try{const bt=document.querySelector('#u2v .u2main')||document.querySelector('.u2main'),gl=document.getElementById('u2gls');if(!bt||!gl)return;const mn=bt.closest('main'),nv=document.getElementById('u2nav');let lim=window.visualViewport?visualViewport.height:innerHeight;if(mn)lim=Math.min(lim,mn.getBoundingClientRect().bottom);else if(nv)lim-=nv.getBoundingClientRect().height;if(bt.getBoundingClientRect().bottom>lim){gl.parentNode.insertBefore(bt,gl);if(bt.getBoundingClientRect().bottom>lim){const cd=document.querySelector('.u2sum2'),pr=cd&&cd.querySelector('.u2pr');if(cd&&pr){const box=document.createElement('div');box.className='u2card u2pfc2';[pr,cd.querySelector('.u2det'),cd.querySelector('.u2dbtn')].forEach(x=>{if(x)box.appendChild(x)});bt.parentNode.insertBefore(box,bt.nextSibling);cd.insertAdjacentElement('afterend',bt);cd.classList.add('u2split')}}}}catch(e){}},0);
  return '<section class="u2pad">'+celBox(st)+card+gls+fin+prm+list+meal+shk+bf+msg+foot+'</section>';
 };
 
@@ -872,7 +875,7 @@ try{const of=window.__fresh;window.__fresh=function(b){let r;try{r=of&&of.apply(
 if(!(window.google&&google.script&&google.script.url)){try{const q=new URLSearchParams(location.search);U2.go=q.get('go')||'';if(q.get('ui')==='2')localStorage.setItem('ebUI2','1');if(q.get('ui')==='1')localStorage.removeItem('ebUI2')}catch(e){}}
 // ==== 12/2 トレーナーに相談する・トレーナー用の入口・画面の表示サイズ（ChatGPT仕様・新改さん承認） ====
 const u2staff=()=>!!BOOT.staff;
-const u2exec=()=>BOOT.appUrl||'https://script.google.com/macros/s/AKfycbxjLxl6tyj0fFTrCKf3-d8ReBc0rVXJRxFEuKSR3YIDKj9j9WpFZKnoqp6VvL_buvZ-/exec';
+/* 12/2 管理画面は本番のURLで開く（サーバーが返すURLは編集用（/dev）になることがあり、スマホでは開けない） */const u2exec=()=>'https://script.google.com/macros/s/AKfycbxjLxl6tyj0fFTrCKf3-d8ReBc0rVXJRxFEuKSR3YIDKj9j9WpFZKnoqp6VvL_buvZ-/exec';
 window.u2admin=function(cid){const u=u2exec()+'?t='+encodeURIComponent(TOKEN)+'&staff=1'+(cid?'&cid='+encodeURIComponent(cid):'');evt('admin_open');try{if(typeof openExt==='function'){openExt(u);return}}catch(e){}window.open(u,'_blank')};
 // お客様：トレーナーに相談する
 VIEWS.u2rep=function(){U2.prev='u2rep';const keep=U2.rqKeep||'';return top_('トレーナーに相談する','u2hist')+'<section class="u2pad"><p class="u2rqd">食事や記録について、担当トレーナーに質問できます。</p><label class="u2rql" for="u2rq">質問を書く</label><textarea id="u2rq" class="u2rqt" maxlength="1000" placeholder="外食が続く日は、何を意識するといいですか？">'+esc(keep)+'</textarea><p id="u2rqm" class="u2sub2" role="status" aria-live="polite"></p><button type="button" class="u2b1 u2big" id="u2rqs">質問を送る</button></section>'};
@@ -897,6 +900,39 @@ try{const _vh=VIEWS.u2home;VIEWS.u2home=function(){let h=_vh.apply(this,argument
   try{if(member())h=h.replace('<h2 class="u2ct">今日の記録</h2>','<h2 class="u2ct">今日の記録</h2><button type="button" class="u2ask" onclick="show(\'u2rep\')">トレーナーに相談する'+ic('next',18)+'</button>')}catch(e){}
   return h};
  const _bh=BIND.u2home;BIND.u2home=function(){const r=_bh?_bh.apply(this,arguments):undefined;try{u2stfLoad()}catch(e){}return r}}catch(e){}
+// 12/2 「友だちに紹介する」は今週のゴールの詳細画面に置く（ChatGPT仕様）
+try{const _gw=VIEWS.u2goalw;VIEWS.u2goalw=function(){let h=_gw.apply(this,arguments);const k=h.lastIndexOf('</section>');const add='<div class="u2card u2list2"><button type="button" class="u2lr2" onclick="show(\'u2ref\')"><span class="u2lrt">友だちに紹介する</span>'+ic('next',20)+'</button></div>';return k>0?h.slice(0,k)+add+h.slice(k):h+add}}catch(e){}
+// ==== 12/2 アルバムから最大4枚をまとめて読み取る（ChatGPT仕様・新改さん承認）。カメラは今までどおり1枚 ====
+const PH_MAX=4;
+const u2shrink=f=>new Promise((ok,ng)=>{const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=896,sc=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);ok(cv.toDataURL('image/jpeg',0.75).split(',')[1])};im.onerror=ng;im.src=url});
+window.u2album=function(){
+ if(!prem()){U2.want='photo';show('u2trial');return}
+ evt('album_tap');let i=document.getElementById('u2alb4');
+ if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.id='u2alb4';i.hidden=true;document.body.appendChild(i);
+  i.onchange=e=>{const fs=[...(e.target.files||[])];if(fs.length)u2albGot(fs)}}
+ i.value='';i.click()};
+async function u2albGot(fs){
+ let left=null;try{const r=await run('photoLeft',TOKEN);if(r!=null&&Number.isFinite(+r))left=+r}catch(e){}
+ const n=fs.length;
+ if(left===0){U2.phsel={k:'zero'};show('u2phsel');return}
+ if(left!=null&&left<PH_MAX&&n>left){U2.phsel={k:'left',left:left,n:n};show('u2phsel');return}
+ if(n>PH_MAX){U2.phsel={k:'max',n:n};show('u2phsel');return}
+ if(n===1){u2photoRun(fs[0]);return}
+ u2photosRun(fs)}
+VIEWS.u2phsel=function(){U2.prev='u2phsel';const s=U2.phsel||{};
+ const h=s.k==='zero'?'今日の写真読み取りは上限の50枚に達しました':s.k==='left'?'今日はあと'+s.left+'枚読み取れます':'一度に選べるのは'+PH_MAX+'枚まで';
+ const p=s.k==='zero'?'あしたまた写真で記録できます。今日は文字で記録できます。':s.k==='left'?s.n+'枚選ばれています。'+s.left+'枚以内で選び直してください。':s.n+'枚選ばれています。'+PH_MAX+'枚以内で選び直してください。';
+ return top_('写真を選ぶ','home')+'<section class="u2pad"><div class="u2card u2phselc"><h2>'+h+'</h2><p>'+p+'</p></div>'+(s.k==='zero'?'<button type="button" class="u2b1 u2big" onclick="show(\'home\')">戻る</button>':'<button type="button" class="u2b1 u2big" onclick="u2album()">写真を選び直す</button>')+'</section>'};
+async function u2photosRun(fs){
+ U2.phFiles=fs;const urls=fs.map(f=>URL.createObjectURL(f));U2.ph={busy:1,urls:urls};show('u2phres');
+ try{const bs=await Promise.all(fs.map(u2shrink));const r=await run('aiPhotos',TOKEN,bs);
+  if(!r||!r.items||!r.items.length){U2.ph={err:'食べ物を見つけられませんでした。別の写真を選ぶか、食べたものを文字で入力してください。',urls:urls,retry:1}}
+  else U2.ph={urls:urls,items:r.items.map(x=>Object.assign({},x,{q0:x.g>0?x.g:1,q:x.g>0?x.g:1})),note:r.note||'',d:today(),t:curType()};evt('photos_ok_'+fs.length);
+ }catch(e){const m=String(e&&e.message||'').replace(/^Error:\s*/,'');if(/^PLAN:/.test(m)){U2.ph=null;show('u2lim');return}U2.ph={err:errMsg(e),urls:urls,retry:1}}
+ if(U2.v==='u2phres')show('u2phres')}
+window.u2albGot=u2albGot;window.u2phRetry=function(){if(U2.phFiles&&U2.phFiles.length)u2photosRun(U2.phFiles)};
+window.u2phZoom=function(i){const R=U2.ph||{},u=(R.urls||[])[i]||R.url;if(!u)return;const o=document.createElement('div');o.className='u2phz';o.setAttribute('role','dialog');o.setAttribute('aria-label','写真'+(i+1));o.innerHTML='<img src="'+u+'" alt="写真'+(i+1)+'"><button type="button" class="u2b2">閉じる</button>';o.onclick=()=>o.remove();document.body.appendChild(o)};
+window.u2phImgs=function(R){if(R.urls&&R.urls.length)return '<div class="u2phg">'+R.urls.map((u,i)=>'<button type="button" class="u2pht" onclick="u2phZoom('+i+')" aria-label="写真'+(i+1)+'を大きく見る"><img src="'+u+'" alt=""><b>'+(i+1)+'</b></button>').join('')+'</div>';return R.url?'<img class="u2phimg" src="'+R.url+'" alt="">':''};
 // 12/1 LINEの中などで場所の取得が返ってこない場合にそなえ、すぐにも判断する
 try{if(on())start()}catch(e){}
 try{google.script.url.getLocation(function(l){const p=(l&&l.parameter)||{};U2.go=p.go||'';if(p.ui==='2')try{localStorage.setItem('ebUI2','1')}catch(e){}if(p.ui==='1')try{localStorage.removeItem('ebUI2')}catch(e){}if(on())start()})}catch(e){if(on())start()}
