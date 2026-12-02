@@ -530,6 +530,12 @@ html.ui2 .u2zl{padding:0;overflow:hidden}
 html.ui2 .u2main+.u2gls,html.ui2 .u2main+div+.u2gls{margin-top:20px}
 html.ui2 .u2pfc2{margin:0 0 12px}
 html.ui2 .u2split .u2ktop{border-bottom:0;padding-bottom:0}
+html.ui2 .u2celt{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:10001;max-width:488px;margin:0 auto;display:flex;align-items:center;gap:10px;background:#FFFFFF;border:1px solid #DCE7DF;border-radius:16px;padding:12px;box-shadow:0 6px 20px rgba(23,55,45,.14);opacity:0;transform:translateY(-8px);transition:opacity .35s ease,transform .35s ease;pointer-events:none}
+html.ui2 .u2celt.on{opacity:1;transform:none}
+html.ui2 .u2celti{flex:none;display:inline-flex;color:#096347}
+html.ui2 .u2celtt{display:flex;flex-direction:column;min-width:0}
+html.ui2 .u2celtt b{font-size:16px;font-weight:700;color:#17372D;line-height:1.4}
+html.ui2 .u2celtt small{font-size:14px;color:#17372D;line-height:1.5}
 </style></head><body><main>
 <header class="eb-hd"><img src="https://everybuddy-oita.github.io/app/icon-192.png" alt=""><div><b>Every Buddy</b><small>PERSONAL GYM</small></div><span class="mu" id="date"></span><button type="button" id="myBtn" onclick="myPage()" aria-label="マイページ"><i>👤</i>マイページ</button></header>
 <div class="mu" id="sync" style="font-size:12px">☁ 「保存する」を押した記録は、クラウドに安全に保管されます</div>
@@ -1646,7 +1652,10 @@ function celBox(st,inDone){const pl=(typeof myPlan==='function')?myPlan():null,c
  else if(st.up&&st.up===w.a&&st.upc!==w.a){t='一歩レベルアップ';s='今週の一歩：'+stLine(st,w).replace('今日の一歩：','');U2.cel='u'}
  if(!t)return '';
  /* 12/2 お祝いは1回見せたら見たことにする（次に開いたときは出さない） */try{const s2=stGet();if(U2.cel==='w')s2.wcel=w.a;else if(U2.cel==='s')s2.cel=w.a;else if(U2.cel==='u')s2.upc=w.a;stPut(s2)}catch(e){}
- return '<div class="u2card u2center u2cel"><div class="u2ok">'+ic('check',32)+'</div><h2>'+t+'</h2><p>'+s+'</p>'+(inDone?'':'<button type="button" class="u2celx" onclick="u2celOk()">閉じる</button>')+'<button type="button" class="u2link u2cell" onclick="u2celOk();show(\'u2ref\')"><span>友だちに紹介する</span></button></div>'}
+ /* 12/2 ホームでは画面に重ねて約3秒だけ出す（並びに高さを足さない）。保存完了画面では結果の下に添える */
+ if(!inDone){const T=t,Sb=s;setTimeout(function(){try{u2celToast(T,Sb)}catch(e){}},300);return ''}
+ return '<div class="u2card u2center u2cel"><div class="u2ok">'+ic('check',32)+'</div><h2>'+t+'</h2><p>'+s+'</p></div>'}
+window.u2celToast=function(t,s){const o0=document.getElementById('u2celt');if(o0)o0.remove();const o=document.createElement('div');o.id='u2celt';o.className='u2celt';o.setAttribute('role','status');o.setAttribute('aria-live','polite');o.innerHTML='<span class="u2celti">'+ic('check',22)+'</span><span class="u2celtt"><b>'+esc(t)+'</b><small>'+esc(s)+'</small></span>';document.body.appendChild(o);requestAnimationFrame(function(){requestAnimationFrame(function(){o.classList.add('on')})});setTimeout(function(){o.classList.remove('on');setTimeout(function(){o.remove()},400)},3300)};
 window.u2celOk=function(){const st=stGet(),w=stWeek();if(U2.cel==='w')st.wcel=w.a;else if(U2.cel==='s')st.cel=w.a;else if(U2.cel==='u')st.upc=w.a;stPut(st);U2.cel=null;show('home')};
 VIEWS.u2home=function(){
  U2.prev='home';
@@ -2420,6 +2429,8 @@ try{const _vh=VIEWS.u2home;VIEWS.u2home=function(){let h=_vh.apply(this,argument
   try{if(member())h=h.replace('<h2 class="u2ct">今日の記録</h2>','<h2 class="u2ct">今日の記録</h2><button type="button" class="u2ask" onclick="show(\'u2rep\')">トレーナーに相談する'+ic('next',18)+'</button>')}catch(e){}
   return h};
  const _bh=BIND.u2home;BIND.u2home=function(){const r=_bh?_bh.apply(this,arguments):undefined;try{u2stfLoad()}catch(e){}return r}}catch(e){}
+// 12/2 「友だちに紹介する」は今週のゴールの詳細画面に置く（ChatGPT仕様）
+try{const _gw=VIEWS.u2goalw;VIEWS.u2goalw=function(){let h=_gw.apply(this,arguments);const k=h.lastIndexOf('</section>');const add='<div class="u2card u2list2"><button type="button" class="u2lr2" onclick="show(\'u2ref\')"><span class="u2lrt">友だちに紹介する</span>'+ic('next',20)+'</button></div>';return k>0?h.slice(0,k)+add+h.slice(k):h+add}}catch(e){}
 // 12/1 LINEの中などで場所の取得が返ってこない場合にそなえ、すぐにも判断する
 try{if(on())start()}catch(e){}
 try{google.script.url.getLocation(function(l){const p=(l&&l.parameter)||{};U2.go=p.go||'';if(p.ui==='2')try{localStorage.setItem('ebUI2','1')}catch(e){}if(p.ui==='1')try{localStorage.removeItem('ebUI2')}catch(e){}if(on())start()})}catch(e){if(on())start()}
