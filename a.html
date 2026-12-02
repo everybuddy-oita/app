@@ -446,6 +446,15 @@ html.ui2 button:disabled{opacity:.45;cursor:default}
 .u2st.on{background:#DFF1E1;border-color:#DFF1E1;color:#096347}
 .u2st .u2i{flex:none}
 .u2fi input{display:block;width:100%;box-sizing:border-box}
+
+.u2wrecv .u2blab{margin-top:12px;font-size:14px;font-weight:700;color:#17372D;margin-bottom:4px}
+.u2wrecv .u2blab small{font-size:13px;font-weight:400;color:#52685E}
+.u2wrecv .u2bunit input{font-size:16px;font-weight:400;min-height:48px;padding:12px 40px 12px 14px;border:1px solid #A3B5AA;border-radius:12px;background:#FFFFFF}
+.u2wrecv .u2bunit input:focus{padding:11px 39px 11px 13px}
+.u2wrecv .u2bunit span{right:12px;font-size:14px;color:#52685E}
+.u2wrecv #u2bmsg{font-size:14px;color:#A12C2C}
+.u2wrecv .u2fst{margin-top:16px}
+.u2wrecv .u2fst button{min-height:48px;font-size:16px;font-weight:700;background:#096347;color:#FFFFFF}
 </style></head><body><main>
 <header class="eb-hd"><img src="https://everybuddy-oita.github.io/app/icon-192.png" alt=""><div><b>Every Buddy</b><small>PERSONAL GYM</small></div><span class="mu" id="date"></span><button type="button" id="myBtn" onclick="myPage()" aria-label="マイページ"><i>👤</i>マイページ</button></header>
 <div class="mu" id="sync" style="font-size:12px">☁ 「保存する」を押した記録は、クラウドに安全に保管されます</div>
@@ -1839,20 +1848,30 @@ VIEWS.u2pace=function(){U2.prev='u2pace';wts=ld('eb_w',{});const B=ld('eb_bf',{}
  '<div class="u2seg u2seg2">'+[['w','体重'],['b','体脂肪率']].map(r=>'<button type="button" class="'+(mode===r[0]?'on':'')+'" onclick="U2.pm=\''+r[0]+'\';show(\'u2pace\')">'+r[1]+'</button>').join('')+'</div>'+
  '<div class="u2card" style="margin-top:12px">'+(mode==='w'?u2line(wts,14,'kg','体重'):u2line(B,30,'%','体脂肪率'))+'</div>'+
  '<p class="u2sub2">ペースは、直近7日の体重の平均と、それより前の週の平均を比べた1週間あたりの変化です。</p></section>'};
-window.u2del=function(id){const m=meals.find(x=>x.id===id);meals=meals.filter(x=>x.id!==id);sv(K.meals,meals);try{if(m&&String(id).startsWith('ln'))run('delMeal',TOKEN,id).catch(function(){})}catch(e){}U2.dq=null;U2.op=null;show('u2hist');u2toast('削除しました')};
+window.u2del=function(id){const m=meals.find(x=>x.id===id);meals=meals.filter(x=>x.id!==id);sv(K.meals,meals);try{if(m)run('delMeal',TOKEN,id).catch(function(){})}catch(e){}U2.dq=null;U2.op=null;show('u2hist');u2toast('削除しました')};
 
 // ---- 体重 ----
 VIEWS.u2wrec=function(){
- const d=U2.wd&&U2.wd<=today()?U2.wd:today();U2.wd=d;wts=ld('eb_w',{});
- return top_('体重を記録',U2.prev==='u2wt'?'u2wt':'home')+'<section class="u2pad u2form"><div class="u2center">'+ic('scale',64)+'</div>'+
+ const d=U2.wd&&U2.wd<=today()?U2.wd:today();U2.wd=d;wts=ld('eb_w',{});bfs=ld('eb_bf',{})||{};
+ return top_('体重を記録',U2.prev==='u2wt'?'u2wt':'home')+'<section class="u2pad u2form u2wrecv"><div class="u2center">'+ic('scale',64)+'</div>'+
  '<label class="u2lab" for="u2wd">日付</label><div class="u2inwrap"><input id="u2wd" type="date" max="'+today()+'" value="'+d+'"></div>'+
  '<label class="u2lab" for="u2wv">体重</label><div class="u2unit"><input id="u2wv" inputmode="decimal" placeholder="例：65.2" value="'+(wts[d]??'')+'"><span>kg</span></div><div id="u2msg" class="u2err" role="alert"></div>'+
- '<div class="u2foot"><button type="button" id="u2wsv" class="u2b1 u2big">保存する</button></div></section>';
+ '<label class="u2lab u2blab" for="u2bv">体脂肪率<small>（任意）</small></label><div class="u2unit u2bunit"><input id="u2bv" inputmode="decimal" placeholder="例：23.5" value="'+(bfs[d]??'')+'"><span>%</span></div><div id="u2bmsg" class="u2err" role="alert"></div>'+
+ '<div class="u2foot u2fst"><button type="button" id="u2wsv" class="u2b1 u2big" style="width:100%">保存する</button></div></section>';
 };
 BIND.u2wrec=function(){
- document.getElementById('u2wd').onchange=e=>{const v=e.target.value;U2.wd=v&&v<=today()?v:today();document.getElementById('u2wv').value=wts[U2.wd]??''};
- document.getElementById('u2wsv').onclick=()=>{const v=Math.round(parseFloat(String(document.getElementById('u2wv').value).normalize('NFKC'))*10)/10;if(!(v>=20&&v<=300)){document.getElementById('u2msg').textContent='体重を数字で入力してください（例：65.2）。';return}
-  wts[U2.wd]=v;sv('eb_w',wts);const back=U2.prev==='u2wt'?'u2wt':'home';U2.wd=null;show(back);u2toast('体重 '+v+'kg を記録しました')};
+ const W=$i('u2wv'),F=$i('u2bv'),m1=$i('u2msg'),m2=$i('u2bmsg'),b=$i('u2wsv');
+ W.oninput=()=>{m1.textContent=''};F.oninput=()=>{m2.textContent='';m1.textContent=''};
+ $i('u2wd').onchange=e=>{const v=e.target.value;U2.wd=v&&v<=today()?v:today();W.value=wts[U2.wd]??'';F.value=(bfs||{})[U2.wd]??''};
+ b.onclick=()=>{const ws=String(W.value).normalize('NFKC').trim(),fs=String(F.value).normalize('NFKC').trim();m1.textContent='';m2.textContent='';
+  if(!ws&&!fs){m1.textContent='体重か体脂肪率を入力してください';W.focus();return}
+  const v=Math.round(parseFloat(ws)*10)/10,f=Math.round(parseFloat(fs)*10)/10;
+  if(ws&&!(v>=20&&v<=300)){m1.textContent='体重を数字で入力してください（例：65.2）。';W.focus();return}
+  if(fs&&!(f>=3&&f<=70)){m2.textContent='体脂肪率は3〜70%で入力してください';F.focus();return}
+  b.disabled=true;b.textContent='保存中…';const d=U2.wd;
+  if(ws){wts=ld('eb_w',{})||{};wts[d]=v;sv('eb_w',wts)}
+  if(fs){bfs=ld('eb_bf',{})||{};bfs[d]=f;sv('eb_bf',bfs)}
+  const back=U2.prev==='u2wt'?'u2wt':'home';U2.wd=null;show(back);u2toast(ws&&fs?'体重と体脂肪率を記録しました':ws?'体重を記録しました':'体脂肪率を記録しました')};
 };
 
 // ---- プラン（今回は仮。プラン画面・プレミアム機能の一覧は次の作業で仕上げる） ----
@@ -2225,6 +2244,32 @@ setInterval(function(){if(!isUi2())return;['tk','sug','add','goal','trend','u2v'
 // ---- 起動（テスト用：?ui=2 で新しい画面。まだ本番の全員には出さない） ----
 function start(){if(window.show===newShow)return;evt('ui2_on');oldShow=window.show;window.show=newShow;document.documentElement.classList.add('ui2');frame();try{window.top.postMessage('eb-ready','*')}catch(e){}if(!document.getElementById('consent')||document.getElementById('consent').hidden){if(U2.go==='photo'){evt('back_from_card');show('u2cam')}else show('home')}}
 function on(){try{if(localStorage.getItem('ebUI2')==='1')return true}catch(e){}return !!BOOT.ui2}
+// 12/1 起動データの差しかえ：前回のデータで先に開いたあと、サーバーの新しいデータが届いたら合わせる（古い一覧で上書きして記録を消さない）
+(function(){
+ const SK={goal:'eb_goal',meals:'eb_meals',weights:'eb_w',prof:'eb_prof',ex:'eb_ex',bf:'eb_bf'},KS=Object.keys(SK).map(x=>SK[x]);
+ const cp=x=>x==null?x:JSON.parse(JSON.stringify(x)),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const BASE={};Object.keys(SK).forEach(bk=>{BASE[SK[bk]]=cp(BOOT[bk])});
+ const obj3=(b,l,s)=>{if(l==null||typeof l!=='object')return s==null?l:s;if(s==null||typeof s!=='object')return l;b=b&&typeof b==='object'?b:{};const o={};new Set([...Object.keys(l),...Object.keys(s),...Object.keys(b)]).forEach(k=>{const lc=!same(l[k],b[k]);if(lc){if(k in l)o[k]=l[k]}else if(k in s)o[k]=s[k]});return o};
+ const arr3=(b,l,s)=>{l=Array.isArray(l)?l:[];s=Array.isArray(s)?s:[];const B={};(Array.isArray(b)?b:[]).forEach(x=>{if(x&&x.id!=null)B[x.id]=x});const S={};s.forEach(x=>{if(x&&x.id!=null)S[x.id]=x});const L={};
+  const out=l.map(x=>{if(!x||x.id==null)return x;L[x.id]=1;if(S[x.id]&&B[x.id]&&same(x,B[x.id]))return S[x.id];return x});
+  s.forEach(x=>{if(!x||x.id==null||L[x.id])return;if(b&&B[x.id])return;out.push(x)});return out};
+ const mrg=(k,b,l,s)=>(k==='eb_meals'||k==='eb_ex')?arr3(b,l,s):obj3(b,l,s);
+ const reload=()=>{try{goal=ld(K.goal,null)}catch(e){}try{meals=ld(K.meals,[])}catch(e){}try{wts=ld('eb_w',{})}catch(e){}try{bfs=ld('eb_bf',{})}catch(e){}try{exs=ld('eb_ex',[])}catch(e){}};
+ let done=!window.__fromCache;const Q={},op=push;
+ if(!done){try{KS.forEach(k=>{if(pend[k]){clearTimeout(pend[k]);Q[k]=1}})}catch(e){}}
+ push=function(k,v,n){if(KS.indexOf(k)>=0&&MEM[k]!==undefined)v=cp(MEM[k]);if(!done&&KS.indexOf(k)>=0){Q[k]=1;try{localStorage.setItem(PK(k),JSON.stringify({t:Date.now(),v:v}))}catch(e){}return}return op(k,v,n)};
+ // 前回の保存が送れていなかったとき（スマホに一時保存した食事）は、サーバーの食事と合わせてから送る（消した食事はサーバーにも消した印が残る）
+ try{if(done&&!same(MEM.eb_meals,BASE.eb_meals)){MEM.eb_meals=arr3(null,MEM.eb_meals,BASE.eb_meals);reload()}}catch(e){}
+ window.__fresh=function(b){try{
+  Object.keys(b).forEach(k=>{if(!(k in SK)&&k!=='home'&&k!=='liff')BOOT[k]=b[k]});
+  const send=[];let ch=false;
+  Object.keys(SK).forEach(bk=>{const k=SK[bk];let s=b[bk];if(s==null)s=(bk==='meals'||bk==='ex')?[]:(bk==='weights'||bk==='bf')?{}:s;
+   const l=MEM[k],r=same(l,BASE[k])?cp(s):mrg(k,BASE[k],l,s);if(!same(r,l)){MEM[k]=r;ch=true}if(!same(r,s))send.push(k);BOOT[bk]=cp(s)});
+  if(ch)reload();done=true;
+  new Set([...send,...Object.keys(Q)]).forEach(k=>{if(MEM[k]!==undefined)op(k,cp(MEM[k]))});
+  if(ch&&document.documentElement.classList.contains('ui2')&&['u2home','u2hist','u2rec','u2wt','u2trend','u2plan'].indexOf(U2.v)>=0){const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))show(U2.v)}
+ }catch(e){done=true}};
+})();
 // 12/1 開いた直後はスマホに保存した前回のデータで判断するため、新しいデータが届いたときにもう一度判断する
 try{const of=window.__fresh;window.__fresh=function(b){let r;try{r=of&&of.apply(this,arguments)}catch(x){}try{if(b&&b.ui2){try{localStorage.setItem('ebUI2','1')}catch(x){}}if(on())start()}catch(x){}return r}}catch(e){}
 // 12/1 速く開く版（GitHub Pagesのa.html）には google.script.url がないので、URLは自分で読む
@@ -2239,7 +2284,7 @@ try{google.script.url.getLocation(function(l){const p=(l&&l.parameter)||{};U2.go
 function go(b){b.home=!!S.home;b.liff=!!S.liff;window.__BOOT=b;['appsrc1','appsrc2','appsrc3'].forEach(function(id){var s=document.createElement('script');s.text=document.getElementById(id).textContent;document.body.appendChild(s)})}
 function save(b){try{localStorage.setItem(KY,JSON.stringify(b))}catch(e){}}
 if(S.full){save(S.full);go(S.full);return}
-if(c){started=true;go(c)}
+if(c){started=true;window.__fromCache=1;go(c)}
 function fail(e){if(started)return;var m=String(e&&e.message||'');var d=document.createElement('div');d.style.cssText='padding:24px;font:16px/1.7 sans-serif;color:#1b2b22';d.textContent=m.indexOf('リンク')>=0?'このリンクは使えません。やせるバディの公式LINEでお問い合わせください。':'うまく開けませんでした。通信の良いところで、もう一度開いてください。';document.body.appendChild(d);try{window.top.postMessage('eb-ready','*')}catch(x){}}
 google.script.run.withSuccessHandler(function(b){if(!b)return fail({});save(b);if(!started){started=true;go(b)}else if(window.__fresh)window.__fresh(b)}).withFailureHandler(fail).bootData(T);
 })();
