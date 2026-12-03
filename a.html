@@ -2487,6 +2487,15 @@ async function u2photosRun(fs){
 window.u2albGot=u2albGot;window.u2phRetry=function(){if(U2.phFiles&&U2.phFiles.length)u2photosRun(U2.phFiles)};
 window.u2phZoom=function(i){const R=U2.ph||{},u=(R.urls||[])[i]||R.url;if(!u)return;const o=document.createElement('div');o.className='u2phz';o.setAttribute('role','dialog');o.setAttribute('aria-label','写真'+(i+1));o.innerHTML='<img src="'+u+'" alt="写真'+(i+1)+'"><button type="button" class="u2b2">閉じる</button>';o.onclick=()=>o.remove();document.body.appendChild(o)};
 window.u2phImgs=function(R){if(R.urls&&R.urls.length)return '<div class="u2phg">'+R.urls.map((u,i)=>'<button type="button" class="u2pht" onclick="u2phZoom('+i+')" aria-label="写真'+(i+1)+'を大きく見る"><img src="'+u+'" alt=""><b>'+(i+1)+'</b></button>').join('')+'</div>';return R.url?'<img class="u2phimg" src="'+R.url+'" alt="">':''};
+// ==== 12/3 ヒートマップ用：画面ごとに、どのボタンが押されたかを数える（まとめて送る。名前や数字の入ったボタンは種類だけ記録） ====
+const TAPQ=[];
+function tapFlush(){if(!TAPQ.length)return;const q=TAPQ.splice(0,TAPQ.length);try{const p=run('evBatch',TOKEN,q);if(p&&p.catch)p.catch(function(){})}catch(x){}}
+document.addEventListener('click',function(e){try{if(!document.documentElement.classList.contains('ui2'))return;const b=e.target.closest&&e.target.closest('button,a,[role=button],[role=radio],label');if(!b)return;
+ let t=String(b.getAttribute('aria-label')||b.textContent||'').replace(/\s+/g,'').slice(0,24);
+ if(!t||/さん|[0-9０-９]/.test(t))t='['+(String(b.className||b.tagName).split(' ')[0]||'btn')+']';
+ TAPQ.push([String(U2.v||'home'),t,Date.now()]);if(TAPQ.length>=30)tapFlush()}catch(x){}},true);
+setInterval(tapFlush,60000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')tapFlush()});
 // 12/1 LINEの中などで場所の取得が返ってこない場合にそなえ、すぐにも判断する
 try{if(on())start()}catch(e){}
 try{google.script.url.getLocation(function(l){const p=(l&&l.parameter)||{};U2.go=p.go||'';if(p.ui==='2')try{localStorage.setItem('ebUI2','1')}catch(e){}if(p.ui==='1')try{localStorage.removeItem('ebUI2')}catch(e){}if(on())start()})}catch(e){if(on())start()}
