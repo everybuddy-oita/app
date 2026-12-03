@@ -1,17 +1,26 @@
-/* 12/2 写真4枚まで・食事内容の確認（ChatGPT仕様） */
-html.ui2 .u2phg{display:grid;grid-template-columns:repeat(2,96px);gap:8px;margin:0 0 16px}
-html.ui2 .u2pht{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:8px;overflow:hidden;background:#DCE7DF;cursor:pointer}
-html.ui2 .u2pht img{width:100%;height:100%;object-fit:cover;display:block}
-html.ui2 .u2pht b{position:absolute;left:6px;top:6px;min-width:22px;height:22px;border-radius:11px;background:#FFFFFF;color:#17372D;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 6px}
-html.ui2 .u2phz{position:fixed;inset:0;z-index:10002;background:rgba(23,55,45,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
-html.ui2 .u2phz img{max-width:100%;max-height:80vh;object-fit:contain;border-radius:8px}
-html.ui2 .u2phz .u2b2{min-height:48px;padding:0 24px}
-html.ui2 .u2phselc h2{font-size:18px;font-weight:700;margin:0 0 6px;color:#17372D}
-html.ui2 .u2phselc p{font-size:15px;margin:0;color:#52685E}
-html.ui2 .u2phselc{margin-bottom:16px}
-html.ui2 .u2plist{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
-html.ui2 .u2plist .u2it{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:#FFFFFF;border:1px solid #DCE7DF;border-radius:12px;padding:12px;margin:0 0 12px}
-html.ui2 .u2plist .u2it>b{flex:1 1 100%;font-size:17px;font-weight:700;color:#17372D;overflow-wrap:anywhere}
-html.ui2 .u2plist .u2it>small{flex:1 1 100%;font-size:14px;color:#52685E;overflow-wrap:anywhere}
-html.ui2 .u2plist .u2it .u2q input{min-height:48px;font-size:16px}
-html.ui2 .u2plist .u2it .u2rk{margin-left:auto;font-size:20px;font-weight:700}
+/** 12/3 ヒートマップ用：アプリで押されたボタンを「taps」シートにためる（画面・ボタン名・時刻。まとめて受け取る） */
+function evBatch(token, list) {
+  try {
+    const c = auth_(token); list = (Array.isArray(list) ? list : []).slice(0, 60);
+    const ss = sheet_('settings').getParent(), s = ss.getSheetByName('taps') || ss.insertSheet('taps');
+    if (s.getLastRow() === 0) s.appendRow(['日時', 'customer_id', '画面', 'ボタン']);
+    const rows = list.map(x => [new Date(num_(x && x[2]) || Date.now()), c.customer_id, String((x && x[0]) || '').replace(/[^a-z0-9_]/gi, '').slice(0, 20), String((x && x[1]) || '').replace(/[=+@]/g, '').slice(0, 24)]).filter(r => r[3]);
+    if (rows.length) withLock_(() => s.getRange(s.getLastRow() + 1, 1, rows.length, 4).setValues(rows));
+    if (s.getLastRow() > 20000) tapsRollup_();
+  } catch (e) { console.log('evBatch: ' + e); }
+  return true;
+}
+/** 12/3 tapsが増えすぎないように、35日より前の記録を「月・画面・ボタン・曜日・時」ごとの回数にまとめて「taps_sum」に移し、元の行は消す */
+function tapsRollup_() {
+  const ss = sheet_('settings').getParent(), s = ss.getSheetByName('taps'); if (!s || s.getLastRow() < 2) return;
+  const sum = ss.getSheetByName('taps_sum') || ss.insertSheet('taps_sum');
+  if (sum.getLastRow() === 0) sum.appendRow(['月', '画面', 'ボタン', '曜日', '時', '回数', '人数']);
+  const cut = Date.now() - 35 * 864e5, v = s.getRange(2, 1, s.getLastRow() - 1, 4).getValues();
+  let n = 0; while (n < v.length && new Date(v[n][0]).getTime() < cut) n++;
+  if (!n) return;
+  const m = {};
+  v.slice(0, n).forEach(r => { const d = new Date(r[0]), k = [Utilities.formatDate(d, TZ, 'yyyy-MM'), r[2], r[3], Utilities.formatDate(d, TZ, 'u'), Utilities.formatDate(d, TZ, 'H')].join('\t'); (m[k] = m[k] || { c: 0, p: {} }).c++; m[k].p[r[1]] = 1; });
+  const out = Object.keys(m).map(k => k.split('\t').concat([m[k].c, Object.keys(m[k].p).length]));
+  if (out.length) sum.getRange(sum.getLastRow() + 1, 1, out.length, 7).setValues(out);
+  s.deleteRows(2, n);
+}

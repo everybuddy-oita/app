@@ -912,14 +912,19 @@ window.u2album=function(){
   i.onchange=e=>{const fs=[...(e.target.files||[])];if(fs.length)u2albGot(fs)}}
  i.value='';i.click()};
 async function u2albGot(fs){
- let left=null;try{const r=await run('photoLeft',TOKEN);if(r!=null&&Number.isFinite(+r))left=+r}catch(e){}
  const n=fs.length;
+ /* 12/2 4枚以内は待たせずにすぐ読み取りへ（残り枚数はサーバーが読み取る前に確かめ、足りなければ選び直しの案内を返す） */
+ if(n===1){u2photoRun(fs[0]);return}
+ if(n<=PH_MAX){u2photosRun(fs);return}
+ U2.phsel={k:'chk',n:n};show('u2phsel');
+ let left=null;try{const r=await Promise.race([run('photoLeft',TOKEN),new Promise(ok=>setTimeout(()=>ok(null),6000))]);if(r!=null&&Number.isFinite(+r))left=+r}catch(e){}
  if(left===0){U2.phsel={k:'zero'};show('u2phsel');return}
  if(left!=null&&left<PH_MAX&&n>left){U2.phsel={k:'left',left:left,n:n};show('u2phsel');return}
  if(n>PH_MAX){U2.phsel={k:'max',n:n};show('u2phsel');return}
  if(n===1){u2photoRun(fs[0]);return}
  u2photosRun(fs)}
 VIEWS.u2phsel=function(){U2.prev='u2phsel';const s=U2.phsel||{};
+ if(s.k==='chk')return top_('写真を選ぶ','home')+'<section class="u2pad"><div class="u2card u2wait"><span class="u2spin"></span><div><b>選んだ写真を確かめています</b></div></div></section>';
  const h=s.k==='zero'?'今日の写真読み取りは上限の50枚に達しました':s.k==='left'?'今日はあと'+s.left+'枚読み取れます':'一度に選べるのは'+PH_MAX+'枚まで';
  const p=s.k==='zero'?'あしたまた写真で記録できます。今日は文字で記録できます。':s.k==='left'?s.n+'枚選ばれています。'+s.left+'枚以内で選び直してください。':s.n+'枚選ばれています。'+PH_MAX+'枚以内で選び直してください。';
  return top_('写真を選ぶ','home')+'<section class="u2pad"><div class="u2card u2phselc"><h2>'+h+'</h2><p>'+p+'</p></div>'+(s.k==='zero'?'<button type="button" class="u2b1 u2big" onclick="show(\'home\')">戻る</button>':'<button type="button" class="u2b1 u2big" onclick="u2album()">写真を選び直す</button>')+'</section>'};
@@ -928,11 +933,23 @@ async function u2photosRun(fs){
  try{const bs=await Promise.all(fs.map(u2shrink));const r=await run('aiPhotos',TOKEN,bs);
   if(!r||!r.items||!r.items.length){U2.ph={err:'食べ物を見つけられませんでした。別の写真を選ぶか、食べたものを文字で入力してください。',urls:urls,retry:1}}
   else U2.ph={urls:urls,items:r.items.map(x=>Object.assign({},x,{q0:x.g>0?x.g:1,q:x.g>0?x.g:1})),note:r.note||'',d:today(),t:curType()};evt('photos_ok_'+fs.length);
- }catch(e){const m=String(e&&e.message||'').replace(/^Error:\s*/,'');if(/^PLAN:/.test(m)){U2.ph=null;show('u2lim');return}U2.ph={err:errMsg(e),urls:urls,retry:1}}
+ }catch(e){const m=String(e&&e.message||'').replace(/^Error:\s*/,'');if(/^PLAN:/.test(m)){U2.ph=null;show('u2lim');return}
+  const lm=m.match(/今日はあと(\d+)枚読み取れます/);if(lm){U2.ph=null;U2.phsel={k:'left',left:+lm[1],n:fs.length};show('u2phsel');return}
+  if(/上限の\d+枚に達しました/.test(m)){U2.ph=null;U2.phsel={k:'zero'};show('u2phsel');return}
+  U2.ph={err:errMsg(e),urls:urls,retry:1}}
  if(U2.v==='u2phres')show('u2phres')}
 window.u2albGot=u2albGot;window.u2phRetry=function(){if(U2.phFiles&&U2.phFiles.length)u2photosRun(U2.phFiles)};
 window.u2phZoom=function(i){const R=U2.ph||{},u=(R.urls||[])[i]||R.url;if(!u)return;const o=document.createElement('div');o.className='u2phz';o.setAttribute('role','dialog');o.setAttribute('aria-label','写真'+(i+1));o.innerHTML='<img src="'+u+'" alt="写真'+(i+1)+'"><button type="button" class="u2b2">閉じる</button>';o.onclick=()=>o.remove();document.body.appendChild(o)};
 window.u2phImgs=function(R){if(R.urls&&R.urls.length)return '<div class="u2phg">'+R.urls.map((u,i)=>'<button type="button" class="u2pht" onclick="u2phZoom('+i+')" aria-label="写真'+(i+1)+'を大きく見る"><img src="'+u+'" alt=""><b>'+(i+1)+'</b></button>').join('')+'</div>';return R.url?'<img class="u2phimg" src="'+R.url+'" alt="">':''};
+// ==== 12/3 ヒートマップ用：画面ごとに、どのボタンが押されたかを数える（まとめて送る。名前や数字の入ったボタンは種類だけ記録） ====
+const TAPQ=[];
+function tapFlush(){if(!TAPQ.length)return;const q=TAPQ.splice(0,TAPQ.length);try{const p=run('evBatch',TOKEN,q);if(p&&p.catch)p.catch(function(){})}catch(x){}}
+document.addEventListener('click',function(e){try{if(!document.documentElement.classList.contains('ui2'))return;const b=e.target.closest&&e.target.closest('button,a,[role=button],[role=radio],label');if(!b)return;
+ let t=String(b.getAttribute('aria-label')||b.textContent||'').replace(/\s+/g,'').slice(0,24);
+ if(!t||/さん|[0-9０-９]/.test(t))t='['+(String(b.className||b.tagName).split(' ')[0]||'btn')+']';
+ TAPQ.push([String(U2.v||'home'),t,Date.now()]);if(TAPQ.length>=30)tapFlush()}catch(x){}},true);
+setInterval(tapFlush,60000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')tapFlush()});
 // 12/1 LINEの中などで場所の取得が返ってこない場合にそなえ、すぐにも判断する
 try{if(on())start()}catch(e){}
 try{google.script.url.getLocation(function(l){const p=(l&&l.parameter)||{};U2.go=p.go||'';if(p.ui==='2')try{localStorage.setItem('ebUI2','1')}catch(e){}if(p.ui==='1')try{localStorage.removeItem('ebUI2')}catch(e){}if(on())start()})}catch(e){if(on())start()}
