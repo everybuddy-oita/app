@@ -1890,7 +1890,7 @@ VIEWS.u2nedit=function(){const S=U2.ne;if(!S)return VIEWS.home();
  const qlab=bs==='eat'?'食べた量（わかれば）':bs==='pk'?'食べた'+S.pu+'の数':'食べたグラム数';
  const units=bs==='eat'?(()=>{const a=['g','個','袋','杯','人前','ml'];if(S.u&&a.indexOf(S.u)<0)a.unshift(S.u);return a})():null;
  return top_(isNew?'数字を自分で入力':'食事の数字を直す',S.back||'u2txt')+'<section class="u2pad u2form">'+
- (isNew?fld('u2nn','料理名',S.name||'',{im:'text',ph:'例：サラダチキン'}):'<div class="u2nnm"><span class="u2lb">料理名</span><b>'+esc(S.name)+'</b></div>')+
+ (S.back==='u2phres'&&U2.ph&&(U2.ph.url||U2.ph.urls)?u2phImgs(U2.ph):'')+(isNew?fld('u2nn','料理名',S.name||'',{im:'text',ph:'例：サラダチキン'}):'<div class="u2nnm"><span class="u2lb">料理名</span><b>'+esc(S.name)+'</b></div>')+
  '<div class="u2lab">表示の基準</div><div class="u2seg u2nbs" role="radiogroup">'+Object.keys(NEB).map(k=>'<button type="button" role="radio" aria-checked="'+(k===bs)+'" data-nb="'+k+'" class="'+(k===bs?'on':'')+'">'+NEB[k]+'</button>').join('')+'</div>'+
  (bs==='pk'?'<div class="u2chips u2npu">'+['袋','個','食'].map(u=>'<button type="button" class="'+(u===S.pu?'on':'')+'" data-npu="'+u+'" aria-pressed="'+(u===S.pu)+'">1'+u+'あたり</button>').join('')+'</div>':'')+
  '<label class="u2lab" for="u2nq">'+qlab+'</label><div class="u2nqr"><input id="u2nq" inputmode="decimal" value="'+esc(S.q||'')+'" placeholder="'+(bs==='pk'?'例：0.5':bs==='g100'?'例：75':'例：1')+'">'+
@@ -1903,20 +1903,20 @@ function u2ncalc(S){const qv=u2num(S.q),bs=S.bs,o={ok:true,err:{}};
  else{if(!(qv>0))o.err.q=String(S.q).trim()===''?(bs==='pk'?'食べた'+S.pu+'の数を入力してください':'食べたグラム数を入力してください'):'0より大きい数字を入力してください';o.q=qv>0?qv:0;o.u=bs==='pk'?S.pu:'g';o.q0=bs==='pk'?1:100}
  o.b={};o.s='';const old=S.L?S.L[S.i]:null;
  NK.forEach((k,j)=>{const raw=String(S.v[k]==null?'':S.v[k]).trim(),v=u2num(raw);
-  if(raw===''){if(k==='k'&&!old){o.err.k='カロリーを入力してください'}
+  if(raw===''&&bs!=='eat'){if(k==='k')o.err.k='カロリーを入力してください';o.b[k]=null;o.s+='-';return}if(raw===''){if(k==='k'&&!old){o.err.k='カロリーを入力してください'}
    const ov=old?u2iv(old,k):null;if(old&&ov!=null&&o.q>0){o.b[k]=ov*o.q0/o.q;o.s+=old.s[j]}else{if(k==='k'&&old)o.err.k='カロリーを入力してください';o.b[k]=null;o.s+='-'}return}
   if(!(v>=0&&v<10000)){o.err[k]='0以上の数字を入力してください';o.b[k]=null;o.s+='-';return}
-  if(old&&bs==='eat'&&raw===String(S.v0[k])){const ov=u2iv(old,k);o.b[k]=ov==null?v:ov*o.q0/o.q;o.s+=old.s[j];return}
+  if(old&&bs==='eat'&&raw===String(S.v0[k])){const ov=u2iv(old,k);o.b[k]=ov==null?v:(S.u===old.u&&+old.q0>0&&old.b[k]!=null?old.b[k]*o.q/(+old.q0):ov*o.q0/o.q);o.s+=old.s[j];return}
   o.b[k]=v;o.s+='m'});
  o.ok=!Object.keys(o.err).length;return o}
 BIND.u2nedit=function(){const S=U2.ne;if(!S)return;
  const cv=()=>{const o=u2ncalc(S),e=$i('u2ncv');if(!e)return;if(!(o.q>0)||o.b.k==null){e.textContent='';return}
   const x={q:o.q,q0:o.q0,b:o.b};e.textContent='食べた分 '+fmt(u2iv(x,'k'))+' kcal'+['p','f','c'].map(k=>{const v=u2iv(x,k);return v==null?'':'　'+NKL[k]+' '+fmt1(v)+' g'}).join('')};
  const nn=$i('u2nn');if(nn)nn.oninput=()=>{S.name=nn.value;$i('u2msg').textContent=''};
- const q=$i('u2nq');q.oninput=()=>{S.q=q.value;$i('u2neq').textContent='';cv()};
+ const q=$i('u2nq');q.oninput=()=>{S.q=q.value;$i('u2neq').textContent='';if(S.bs==='eat'&&S.L){const x=S.L[S.i],nq=u2num(S.q);if(nq>0&&S.u===x.u&&+x.q0>0&&NK.every(k=>String(S.v[k])===String(S.v0[k]))){NK.forEach(k=>{const b=x.b[k];if(b!=null&&Number.isFinite(+b)){const w=b*nq/(+x.q0);S.v[k]=String(k==='k'?Math.round(w):r1x(w));const el=$i('u2nv'+k);if(el)el.value=S.v[k]}});S.v0=Object.assign({},S.v)}}cv()};
  const u=$i('u2nu');if(u)u.onchange=()=>{S.u=u.value};
  document.querySelectorAll('[data-nv]').forEach(el=>el.oninput=()=>{S.v[el.dataset.nv]=el.value;$i('u2ne'+el.dataset.nv).textContent='';cv()});
- document.querySelectorAll('[data-nb]').forEach(b=>b.onclick=()=>{if(S.bs===b.dataset.nb)return;S.bs=b.dataset.nb;if(S.bs!=='eat'){S.q='';NK.forEach(k=>S.v[k]='')}else if(S.L){const x=S.L[S.i];S.q=String(u2r2(x.q));S.u=x.u;S.v=Object.assign({},S.v0)}show('u2nedit')});
+ document.querySelectorAll('[data-nb]').forEach(b=>b.onclick=()=>{if(S.bs===b.dataset.nb)return;S.bs=b.dataset.nb;if(S.bs!=='eat'){S.q='';NK.forEach(k=>S.v[k]='');if(S.L){const x=S.L[S.i],per=S.bs==='g100'?(x.u==='g'?100:0):(x.u===S.pu?1:0);if(per>0&&+x.q0>0){NK.forEach(k=>{const b=x.b[k];if(b!=null&&Number.isFinite(+b)){const w=b*per/(+x.q0);S.v[k]=String(k==='k'?Math.round(w):r1x(w))}});S.q=String(u2r2(x.q))}}}else if(S.L){const x=S.L[S.i];S.q=String(u2r2(x.q));S.u=x.u;S.v=Object.assign({},S.v0)}show('u2nedit')});
  document.querySelectorAll('[data-npu]').forEach(b=>b.onclick=()=>{S.pu=b.dataset.npu;show('u2nedit')});
  cv();
  $i('u2nsv').onclick=()=>{const o=u2ncalc(S);let f=null;
@@ -2291,7 +2291,7 @@ BIND.u2medit=function(){const m0=meals.find(x=>String(x.id)===String(U2.eid));
 VIEWS.u2phres=function(){U2.prev='u2phres';const R=U2.ph||{};
  if(R.busy)return top_('写真から計算','home')+'<section class="u2pad">'+u2phImgs(R)+'<div class="u2card u2wait"><span class="u2spin"></span><div><b>AIが写真を読み取り中です</b><p class="u2sub2" style="margin:4px 0 0">10〜20秒ほどお待ちください。画面はこのままで大丈夫です。</p></div></div></section>';
  if(R.err)return top_('写真を読み取れませんでした','home')+'<section class="u2pad">'+u2phImgs(R)+'<div class="u2card"><p class="u2sub2" style="margin:0">'+esc(R.err)+'</p></div><div class="u2foot">'+(R.retry?'<button type="button" class="u2b1 u2big" onclick="u2phRetry()">もう一度読み取る</button>':'')+'<button type="button" class="'+(R.retry?'u2b2':'u2b1')+' u2big" onclick="u2photo()">もう一度撮る</button><button type="button" class="u2b2 u2big" onclick="u2album()">アルバムから選ぶ</button><button type="button" class="u2b2 u2big" onclick="show(\'u2txt\')">文字で記録する</button></div></section>';
- R.items=(R.items||[]).map(x=>{if(x&&x.b)return x;const lb=/ラベル|栄養成分/.test(String(x.src||'')),g=+x.g>0?+x.g:0;const y=u2mk({name:x.name,k:+x.k,p:+x.p||0,f:+x.f||0,c:+x.c||0,src:lb?'l':'e',q:g||1,u:g?'g':'人前',ph:x.ph,st:lb?String(x.src||''):''});if(+x.q>0&&+x.q0>0)y.q=y.q0*(+x.q)/(+x.q0);return y});
+ R.items=(R.items||[]).map(x=>{if(x&&x.b)return x;const lb=/ラベル|栄養成分/.test(String(x.src||'')),g=+x.g>0?+x.g:0;const y=u2mk({name:x.name,k:+x.k,p:+x.p||0,f:+x.f||0,c:+x.c||0,src:lb?'l':'e',q:(+x.cnt>1&&x.cu)?+x.cnt:(g||1),u:(+x.cnt>1&&x.cu)?x.cu:(g?'g':'人前'),ph:x.ph,st:lb?String(x.src||''):''});if(+x.q>0&&+x.q0>0)y.q=y.q0*(+x.q)/(+x.q0);return y});
  const it=R.items,bad=it.some(x=>{const k=x.b.k;return k==null||!Number.isFinite(k)||k<=0}),s=u2itot(it);
  if(!R.d||R.d>today())R.d=today();if(!R.t)R.t=curType();
  return top_('食事内容の確認','home')+'<section class="u2pad u2form">'+u2phImgs(R)+
@@ -2624,7 +2624,7 @@ async function u2photosRun(fs){
  if(U2.v==='u2phres')show('u2phres')}
 window.u2albGot=u2albGot;window.u2phRetry=function(){if(U2.phFiles&&U2.phFiles.length)u2photosRun(U2.phFiles)};
 window.u2phZoom=function(i){const R=U2.ph||{},u=(R.urls||[])[i]||R.url;if(!u)return;const o=document.createElement('div');o.className='u2phz';o.setAttribute('role','dialog');o.setAttribute('aria-label','写真'+(i+1));o.innerHTML='<img src="'+u+'" alt="写真'+(i+1)+'"><button type="button" class="u2b2">閉じる</button>';o.onclick=()=>o.remove();document.body.appendChild(o)};
-window.u2phImgs=function(R){if(R.urls&&R.urls.length)return '<div class="u2phg">'+R.urls.map((u,i)=>'<button type="button" class="u2pht" onclick="u2phZoom('+i+')" aria-label="写真'+(i+1)+'を大きく見る"><img src="'+u+'" alt=""><b>'+(i+1)+'</b></button>').join('')+'</div>';return R.url?'<img class="u2phimg" src="'+R.url+'" alt="">':''};
+window.u2phImgs=function(R){if(R.urls&&R.urls.length)return '<div class="u2phg">'+R.urls.map((u,i)=>'<button type="button" class="u2pht" onclick="u2phZoom('+i+')" aria-label="写真'+(i+1)+'を大きく見る"><img src="'+u+'" alt=""><b>'+(i+1)+'</b></button>').join('')+'</div>';return R.url?'<img class="u2phimg" src="'+R.url+'" alt="写真（タップで大きく見る）" onclick="u2phZoom(0)" style="cursor:zoom-in">':''};
 // ==== 12/3 ヒートマップ用：画面ごとに、どのボタンが押されたかを数える（まとめて送る。名前や数字の入ったボタンは種類だけ記録） ====
 const TAPQ=[];
 function tapFlush(){if(!TAPQ.length)return;const q=TAPQ.splice(0,TAPQ.length);try{const p=run('evBatch',TOKEN,q);if(p&&p.catch)p.catch(function(){})}catch(x){}}
